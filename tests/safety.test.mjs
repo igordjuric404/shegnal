@@ -224,3 +224,39 @@ test("web safety API no longer contains a local fake backend", () => {
   assert.equal(source.includes("localPost"), false);
   assert.equal(source.includes("Promise.resolve({ alert"), false);
 });
+
+test("mobile mesh does not default to mock transport outside explicit demo mode", () => {
+  const source = readFileSync(
+    path.resolve("apps/mobile/src/safety/mesh/MeshService.ts"),
+    "utf8",
+  );
+  assert.equal(source.includes("constructor(private transport: MeshTransport = new MockMeshTransport())"), false);
+  assert.equal(source.includes('EXPO_PUBLIC_SAFETY_MESH_TRANSPORT === "mock"'), true);
+  assert.equal(source.includes("new UnavailableMeshTransport()"), true);
+});
+
+test("production blocker matrix covers all 13 feature specs with exit evidence", () => {
+  const source = readFileSync(
+    path.resolve("docs/safety-production-blockers.md"),
+    "utf8",
+  );
+  for (const feature of [
+    "1. Sparse Location Sharing",
+    "2. Route Anomaly Detection",
+    "3. Location Request",
+    "4. Disguised Walk Companion",
+    "5. Smartwatch Trigger",
+    "6. Tap-Pattern Trigger",
+    "7. Action Button / App Shortcut",
+    "8. Volume Button Trigger",
+    "9. Voice Phrase Trigger",
+    "10. Offline SMS And Mesh",
+    "11. Alert Delivery Channels",
+    "12. One-Way Audio Stream",
+    "13. Silent Call Reverse Flow",
+  ]) {
+    assert.equal(source.includes(`### ${feature}`), true, `${feature} missing`);
+  }
+  assert.equal((source.match(/Required evidence:/g) || []).length, 13);
+  assert.equal((source.match(/Unlock steps:/g) || []).length, 13);
+});

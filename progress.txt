@@ -64,3 +64,20 @@ Started: 2026-06-19
   - `./.ralph/ralph.sh --tool codex --dry-run` passed.
   - Playwright verified real-backend dashboard flow at 1440, 1024, 768, and 375 px with no console/page errors and no horizontal overflow.
 ---
+
+## 2026-06-20 01:50 - Production-readiness blocker matrix
+- Re-checked the quality audit against the persistent production-readiness goal.
+- Tightened mesh behavior so `MeshService` no longer defaults to `MockMeshTransport`; mock mesh is now opt-in with `EXPO_PUBLIC_SAFETY_MESH_TRANSPORT=mock`, and the default transport reports unavailable.
+- Made offline SOS continue to SMS/audio fallback if mesh transport is unavailable.
+- Added `docs/safety-production-blockers.md`, covering all 13 original features with concrete blockers, unlock steps, and required evidence for production readiness.
+- Added tests that enforce:
+  - mobile mesh does not default to mock transport outside explicit demo mode,
+  - the production blocker matrix covers all 13 feature specs,
+  - every blocker entry includes unlock steps and required evidence.
+- Validation:
+  - `yarn type-check` passed.
+  - `yarn lint` passed.
+  - `yarn test` passed, including production build and 10 skeptical safety tests.
+  - `git diff --check` passed.
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+---

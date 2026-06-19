@@ -15,7 +15,14 @@ export class OfflineSosCoordinator {
     location?: SafetyLocationPoint | null;
   }) {
     eventOutbox.add({ kind: "alert", payload: input.alert });
-    await meshService.broadcast(createMeshEnvelope(input.alert, demoUser.deviceId));
+    try {
+      await meshService.broadcast(createMeshEnvelope(input.alert, demoUser.deviceId));
+    } catch (error) {
+      console.warn(
+        "Mesh broadcast unavailable; continuing SMS/audio offline fallback",
+        error,
+      );
+    }
     await this.smsFallback.sendOfflineSos({
       safeContactPhones: [],
       userDisplayName: input.alert.userDisplayName,

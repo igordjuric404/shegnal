@@ -11,6 +11,7 @@ This audit re-checked the 13 original feature specs against source code and runt
 - `yarn test` passed, including production build and 8 skeptical safety tests.
 - `git diff --check` passed.
 - Playwright verified the dashboard against the real safety backend at 1440, 1024, 768, and 375 px with no console/page errors and no horizontal overflow.
+- Concrete production blockers and exit criteria are tracked in [safety-production-blockers.md](./safety-production-blockers.md).
 
 ## 1. Sparse Location Sharing
 

@@ -5,11 +5,12 @@ import { MeshEnvelope } from "../types";
 import { isMeshEnvelopeExpired } from "./MeshEnvelope";
 import { MockMeshTransport } from "./transports/MockMeshTransport";
 import { MeshTransport } from "./transports/MeshTransport";
+import { UnavailableMeshTransport } from "./transports/UnavailableMeshTransport";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class MeshService {
-  constructor(private transport: MeshTransport = new MockMeshTransport()) {}
+  constructor(private transport: MeshTransport = createDefaultMeshTransport()) {}
 
   async start() {
     await this.transport.start((envelope) => {
@@ -49,3 +50,9 @@ export class MeshService {
 }
 
 export const meshService = new MeshService();
+
+export function createDefaultMeshTransport(): MeshTransport {
+  return process.env.EXPO_PUBLIC_SAFETY_MESH_TRANSPORT === "mock"
+    ? new MockMeshTransport()
+    : new UnavailableMeshTransport();
+}

@@ -3,22 +3,28 @@
 import { Radio } from 'lucide-react';
 import React from 'react';
 
+import { SafetyAlert } from '@/lib/safety/types';
+
 type Props = {
-  alertId?: string;
-  status: 'idle' | 'connecting' | 'listening_live' | 'ended' | 'queued';
+  alert?: SafetyAlert;
 };
 
-export function AudioListener({ alertId, status }: Props) {
-  const label =
-    status === 'listening_live'
-      ? "Listening live from Ana's phone"
-      : status === 'queued'
-        ? 'Recording locally, 3 chunks queued'
-        : status === 'connecting'
-          ? 'Connecting to one-way audio'
-          : status === 'ended'
+export function AudioListener({ alert }: Props) {
+  const status = alert?.audioStatus ?? 'idle';
+  const isSos = alert?.severity === 'sos' && alert.status === 'sos_active';
+  const label = !alert
+    ? 'Live audio unavailable. Audio starts only after SOS.'
+    : !isSos
+      ? 'Live audio unavailable for warnings.'
+      : status === 'streaming'
+        ? "Listen Live Audio"
+        : status === 'recording_fallback'
+          ? 'Audio unavailable live; evidence recording fallback active'
+          : status === 'stopped'
             ? 'Audio stream ended'
-            : 'No active SOS audio';
+            : status === 'failed'
+              ? 'Audio failed to start'
+              : 'Waiting for victim phone to start audio...';
 
   return (
     <section className="rounded-md border border-slate-200 bg-white p-4">
@@ -28,7 +34,7 @@ export function AudioListener({ alertId, status }: Props) {
       </div>
       <p className="mt-3 text-lg font-semibold text-slate-900">{label}</p>
       <p className="mt-1 text-sm text-slate-600">
-        {alertId ? `Room sos_${alertId}` : 'Audio can start only after victim-side SOS.'}
+        {alert?.audioRoomName ? `Room ${alert.audioRoomName}` : 'Victim-started, one-way audio only.'}
       </p>
       <p className="mt-3 rounded-md bg-slate-100 p-3 text-xs text-slate-600">
         Safe contacts cannot remotely activate the microphone and cannot speak back in this mode.

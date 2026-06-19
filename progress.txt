@@ -43,3 +43,24 @@ Started: 2026-06-19
   - Web cockpit under `apps/web/features/safety`, web safety API/types, Next.js config, app metadata, and consent-provider gating.
   - Root test setup in `tests/safety.test.mjs`, `package.json`, `yarn.lock`, `prd.json`, and this progress log.
 ---
+
+## 2026-06-20 01:35 - Strict 13-feature quality audit
+- Re-audited all 13 original feature spec files, treating the previous completion state as untrusted.
+- Removed or replaced major fake/checklist behavior:
+  - Web dashboard no longer has an in-memory local fake backend.
+  - Server safety state is durable in `.safety-store*.json` when MongoDB is unavailable instead of process-memory only.
+  - DeliveryGateway now calls real provider APIs when configured and records `skipped`/`failed` honestly when credentials or contact methods are absent.
+  - LiveKit tokens are real signed JWTs when credentials exist; missing credentials fail instead of returning demo strings.
+  - Subscriber audio tokens are gated by active SOS, audio status, and safe-contact permission.
+  - Mobile triggers now validate/dedupe/cool down instead of loose boolean simulators.
+  - Mesh envelopes now use protocol version, TTL, hop limit/count, priority, origin user, relay path, and backend dedupe.
+  - Offline SOS now coordinates local save, mesh broadcast, SMS fallback attempt, and audio fallback.
+- Added `docs/safety-quality-audit.md` with feature-by-feature findings, changes, evidence, tests, validation, and remaining provider/hardware risks.
+- Validation:
+  - `yarn type-check` passed.
+  - `yarn lint` passed.
+  - `yarn test` passed, including production build and 8 skeptical safety tests.
+  - `git diff --check` passed.
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+  - Playwright verified real-backend dashboard flow at 1440, 1024, 768, and 375 px with no console/page errors and no horizontal overflow.
+---

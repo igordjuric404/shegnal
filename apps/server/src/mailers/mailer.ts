@@ -1,5 +1,5 @@
 import { config } from "../configs/app.config";
-import { resend } from "./resendClient";
+import { getResend } from "./resendClient";
 
 interface Parameters_ {
   to: string | string[];
@@ -21,7 +21,7 @@ export const sendEmail = async ({
   text,
   html,
 }: Parameters_) =>
-  await resend.emails.send({
+  await getResend().emails.send({
     from,
     to: Array.isArray(to) ? to : [to],
     text,

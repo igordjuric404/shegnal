@@ -1,64 +1,126 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 
-import {
+const testDir = mkdtempSync(path.join(tmpdir(), "shesafe-safety-"));
+process.env.SAFETY_STORE_FILE = path.join(testDir, "safety-store.json");
+process.env.SAFETY_DEMO_USER_ID = "demo-user-ana";
+process.env.SAFETY_DEMO_CONTACT_ID = "contact-mila";
+delete process.env.TWILIO_ACCOUNT_SID;
+delete process.env.TWILIO_AUTH_TOKEN;
+delete process.env.TWILIO_FROM_NUMBER;
+delete process.env.TELEGRAM_BOT_TOKEN;
+delete process.env.TELEGRAM_SAFE_CHAT_ID;
+delete process.env.WHATSAPP_FROM;
+delete process.env.WHATSAPP_TO;
+delete process.env.RESEND_API_KEY;
+delete process.env.RESEND_MAILER_SENDER;
+
+const {
   AnomalyService,
   demoRouteProfile,
-} from "../apps/server/dist/modules/safety/services/AnomalyService.js";
-import { DeliveryGateway } from "../apps/server/dist/modules/safety/services/DeliveryGateway.js";
-import { LiveKitTokenService } from "../apps/server/dist/modules/safety/services/LiveKitTokenService.js";
+  getTimeBucket,
+} = await import("../apps/server/dist/modules/safety/services/AnomalyService.js");
+const { DeliveryGateway } = await import(
+  "../apps/server/dist/modules/safety/services/DeliveryGateway.js"
+);
+const { LiveKitTokenService } = await import(
+  "../apps/server/dist/modules/safety/services/LiveKitTokenService.js"
+);
+const { safetyStore } = await import(
+  "../apps/server/dist/modules/safety/services/SafetyStore.js"
+);
 
 const now = new Date("2026-06-18T18:30:00.000Z").toISOString();
 
-test("normal route point does not produce an anomaly warning", () => {
-  const service = new AnomalyService();
-  service.seedDemoRoute();
-  const result = service.evaluate({
-    id: "normal",
+function point(overrides = {}) {
+  return {
+    id: `point-${Math.random()}`,
+    userId: "demo-user-ana",
     lat: 44.815,
     lon: 20.4672,
     accuracyMeters: 16,
     batteryPct: 73,
     networkState: "online",
     source: "demo_normal",
+    mode: "demo_fast",
     createdAt: now,
-  });
+    ...overrides,
+  };
+}
 
-  assert.equal(result.shouldWarn, false);
-  assert.equal(result.score < 0.75, true);
+function sosAlert(overrides = {}) {
+  const id = overrides.id ?? `alert-${Math.random()}`;
+  return {
+    id,
+    userId: "demo-user-ana",
+    userDisplayName: "Ana",
+    severity: "sos",
+    status: "sos_active",
+    reason: "tap_pattern",
+    sourceTransport: "backend",
+    createdAt: now,
+    location: point(),
+    audioStatus: "idle",
+    audioPolicy: {
+      alertId: id,
+      accessMode: "victim_started_one_way",
+      safeContactCanListen: true,
+      safeContactCanSpeak: false,
+      safeContactCanStartMicrophone: false,
+      startsOnlyAfterSos: true,
+    },
+    deliveryAttempts: [],
+    ...overrides,
+  };
+}
+
+test("time bucket boundaries are deterministic", () => {
+  assert.equal(getTimeBucket(new Date("2026-06-15T05:59:00")), "weekday_night");
+  assert.equal(getTimeBucket(new Date("2026-06-15T06:00:00")), "weekday_morning");
+  assert.equal(getTimeBucket(new Date("2026-06-15T10:00:00")), "weekday_day");
+  assert.equal(getTimeBucket(new Date("2026-06-15T16:00:00")), "weekday_evening");
+  assert.equal(getTimeBucket(new Date("2026-06-20T08:00:00")), "weekend_morning");
 });
 
-test("two consecutive deviation points produce warning eligibility", () => {
+test("normal route point does not produce an anomaly warning", async () => {
+  await safetyStore.resetForTests({ routeProfile: demoRouteProfile });
   const service = new AnomalyService();
-  service.seedDemoRoute();
-  const point = {
-    id: "deviation",
+  const result = service.evaluate(point());
+
+  assert.equal(result.action, "none");
+  assert.equal(result.score.score < 0.75, true);
+  assert.equal(
+    result.score.explanationParts.some((part) =>
+      part.toLowerCase().includes("route corridor"),
+    ),
+    true,
+  );
+});
+
+test("two consecutive deviation points produce a warning but poor accuracy suppresses near-route false positives", async () => {
+  await safetyStore.resetForTests({ routeProfile: demoRouteProfile });
+  const service = new AnomalyService();
+  const deviation = point({
+    id: "deviation-1",
     lat: 44.8218,
     lon: 20.4798,
-    accuracyMeters: 18,
-    batteryPct: 71,
-    networkState: "online",
     source: "demo_deviation",
-    createdAt: now,
-  };
+  });
 
-  assert.equal(service.evaluate(point).shouldWarn, false);
-  assert.equal(service.evaluate(point).shouldWarn, true);
+  assert.equal(service.evaluate(deviation).action, "none");
+  assert.equal(service.evaluate({ ...deviation, id: "deviation-2" }).action, "warning");
+
+  const noisyNearRoute = point({ id: "noisy", accuracyMeters: 500 });
+  const noisyResult = service.evaluate(noisyNearRoute);
+  assert.equal(noisyResult.action, "none");
+  assert.equal(noisyResult.score.ignoredBecauseAccuracy, true);
 });
 
-test("LiveKit token grants enforce one-way audio roles", () => {
-  const service = new LiveKitTokenService();
-  const publisher = service.createPublisherToken("alert-1");
-  const subscriber = service.createSubscriberToken("alert-1");
-
-  assert.equal(publisher.roomName, "sos_alert-1");
-  assert.equal(publisher.grant.canPublish, true);
-  assert.equal(publisher.grant.canSubscribe, false);
-  assert.equal(subscriber.grant.canPublish, false);
-  assert.equal(subscriber.grant.canSubscribe, true);
-});
-
-test("delivery gateway fans out warnings and SOS without blocking queued channels", async () => {
+test("delivery gateway does not fake external channel success when credentials are absent", async () => {
+  await safetyStore.resetForTests();
   const events = [];
   const io = {
     emit(event, payload) {
@@ -66,25 +128,99 @@ test("delivery gateway fans out warnings and SOS without blocking queued channel
     },
   };
   const gateway = new DeliveryGateway(io);
-  const alert = {
-    id: "alert-test",
-    severity: "sos",
-    status: "sos_active",
-    reason: "tap_pattern",
-    sourceTransport: "backend",
-    createdAt: now,
-    deliveryAttempts: [],
-  };
-
-  const delivered = await gateway.fanOutAlert(alert);
+  const delivered = await gateway.fanOutAlert(sosAlert({ id: "alert-delivery" }));
 
   assert.equal(delivered.deliveryAttempts.length, 7);
-  assert.equal(delivered.deliveryAttempts.some((attempt) => attempt.channel === "socket"), true);
-  assert.equal(delivered.deliveryAttempts.some((attempt) => attempt.status === "queued"), true);
-  assert.equal(events.some((item) => item.event === "safety:alert"), true);
+  assert.equal(
+    delivered.deliveryAttempts.find((attempt) => attempt.channel === "socket").status,
+    "delivered",
+  );
+  assert.equal(
+    delivered.deliveryAttempts
+      .filter((attempt) => attempt.channel !== "socket")
+      .every((attempt) => ["skipped", "failed"].includes(attempt.status)),
+    true,
+  );
+  assert.equal(
+    delivered.deliveryAttempts.some(
+      (attempt) => attempt.channel !== "socket" && attempt.status === "sent",
+    ),
+    false,
+  );
+  assert.equal(events.some((item) => item.event === "alert:delivery-updated"), true);
 });
 
-test("demo route profile includes corridor and anchors for dashboard display", () => {
-  assert.equal(demoRouteProfile.routeLine.length >= 5, true);
-  assert.equal(demoRouteProfile.anchors.length, 2);
+test("LiveKit token service refuses fake tokens without credentials", async () => {
+  await safetyStore.resetForTests();
+  const service = new LiveKitTokenService();
+  await assert.rejects(
+    () => service.createPublisherToken(sosAlert({ id: "alert-livekit" }), "demo-user-ana"),
+    /LIVEKIT_NOT_CONFIGURED/,
+  );
+});
+
+test("LiveKit token grants enforce one-way roles and subscriber gating", async () => {
+  process.env.LIVEKIT_API_KEY = "lk_test_key";
+  process.env.LIVEKIT_API_SECRET = "test-secret";
+  await safetyStore.resetForTests();
+  const service = new LiveKitTokenService();
+  const alert = sosAlert({ id: "alert-audio", audioStatus: "idle" });
+  const contact = safetyStore.findSafeContact("demo-user-ana", "contact-mila");
+
+  await assert.rejects(
+    () => service.createSubscriberToken(alert, contact),
+    /AUDIO_NOT_STARTED/,
+  );
+
+  const publisher = await service.createPublisherToken(alert, "demo-user-ana");
+  const subscriber = await service.createSubscriberToken(
+    { ...alert, audioStatus: "streaming" },
+    contact,
+  );
+
+  assert.equal(publisher.roomName, "sos_alert-audio");
+  assert.equal(publisher.token.split(".").length, 3);
+  assert.equal(publisher.grant.canPublish, true);
+  assert.equal(publisher.grant.canSubscribe, false);
+  assert.equal(subscriber.grant.canPublish, false);
+  assert.equal(subscriber.grant.canSubscribe, true);
+
+  delete process.env.LIVEKIT_API_KEY;
+  delete process.env.LIVEKIT_API_SECRET;
+});
+
+test("mesh envelope storage dedupes duplicate relay messages", async () => {
+  await safetyStore.resetForTests();
+  const envelope = {
+    protocolVersion: "safewalk.mesh.v1",
+    id: "mesh-1",
+    originUserId: "demo-user-ana",
+    alertId: "alert-mesh",
+    kind: "sos",
+    priority: 5,
+    createdAt: now,
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    hopLimit: 4,
+    hopCount: 1,
+    payload: {
+      userDisplayName: "Ana",
+      lat: 44.8218,
+      lon: 20.4798,
+      reason: "tap_pattern",
+    },
+  };
+
+  assert.equal((await safetyStore.saveMeshEnvelope(envelope)).duplicate, false);
+  assert.equal((await safetyStore.saveMeshEnvelope(envelope)).duplicate, true);
+  assert.equal(safetyStore.meshEnvelopes.length, 1);
+});
+
+test("web safety API no longer contains a local fake backend", () => {
+  const source = readFileSync(
+    path.resolve("apps/web/lib/safety/api.ts"),
+    "utf8",
+  );
+  assert.equal(source.includes("let localState"), false);
+  assert.equal(source.includes("localPost"), false);
+  assert.equal(source.includes("Promise.resolve({ alert"), false);
 });

@@ -1,6 +1,7 @@
 import { audioStreamService } from "../audio/AudioStreamService";
-import { warningChannels } from "../config";
+import { demoUser, warningChannels } from "../config";
 import { eventOutbox } from "../db/eventOutbox";
+import { offlineSosCoordinator } from "../offline/OfflineSosCoordinator";
 import {
   AlertSeverity,
   DeliveryAttempt,
@@ -34,7 +35,7 @@ class AlertStateMachine {
 
   async startSOS(reason: TriggerReason, location?: SafetyLocationPoint) {
     const alert = await this.start("sos", reason, location);
-    await audioStreamService.startForAlert(alert.id);
+    await audioStreamService.startForAlert(alert.id, { initiatedBy: "victim_sos" });
     return alert;
   }
 
@@ -76,20 +77,38 @@ class AlertStateMachine {
         : (["socket", "push", "sms", "telegram", "whatsapp", "voice_call", "email"] as const);
     const alert: SafetyAlert = {
       id: `alert-${Date.now()}`,
+      userId: demoUser.id,
+      userDisplayName: demoUser.name,
       severity,
       status: severity === "warning" ? "warning" : "sos_active",
       reason,
-      location,
+      location: location ?? null,
       sourceTransport: "local",
       createdAt: now,
+      audioStatus: "idle",
+      audioPolicy: {
+        alertId: `alert-${Date.now()}`,
+        accessMode: "victim_started_one_way",
+        safeContactCanListen: true,
+        safeContactCanSpeak: false,
+        safeContactCanStartMicrophone: false,
+        startsOnlyAfterSos: true,
+      },
       deliveryAttempts: channels.map((channel) => ({
         id: `${channel}-${now}`,
+        alertId: `alert-${Date.now()}`,
         channel,
         status: "pending" as const,
         detail: "Queued for delivery",
+        createdAt: now,
         updatedAt: now,
       })),
     };
+    alert.audioPolicy.alertId = alert.id;
+    alert.deliveryAttempts = alert.deliveryAttempts.map((attempt) => ({
+      ...attempt,
+      alertId: alert.id,
+    }));
 
     this.activeAlert = alert;
     eventOutbox.add({ kind: "alert", payload: alert });
@@ -100,7 +119,13 @@ class AlertStateMachine {
       this.activeAlert = response.alert;
       this.emit();
     } catch {
-      // Offline path is expected; mesh/SMS services consume the local outbox.
+      if (severity === "sos") {
+        await offlineSosCoordinator.handleSosTriggered({
+          alert,
+          reason,
+          location: location ?? null,
+        });
+      }
     }
 
     return this.activeAlert ?? alert;

@@ -2,6 +2,7 @@ import { AlertApi } from "../alerts/AlertApi";
 import { eventOutbox } from "../db/eventOutbox";
 import { meshStore } from "../db/meshStore";
 import { MeshEnvelope } from "../types";
+import { isMeshEnvelopeExpired } from "./MeshEnvelope";
 import { MockMeshTransport } from "./transports/MockMeshTransport";
 import { MeshTransport } from "./transports/MeshTransport";
 
@@ -25,6 +26,8 @@ export class MeshService {
   }
 
   async handleEnvelope(envelope: MeshEnvelope) {
+    if (envelope.protocolVersion !== "safewalk.mesh.v1") return;
+    if (isMeshEnvelopeExpired(envelope)) return;
     if (meshStore.hasSeen(envelope.id)) return;
     meshStore.save(envelope);
 
@@ -39,6 +42,7 @@ export class MeshService {
       await this.transport.broadcast({
         ...envelope,
         hopCount: envelope.hopCount + 1,
+        relayPath: [...(envelope.relayPath ?? []), this.transport.name],
       });
     }
   }

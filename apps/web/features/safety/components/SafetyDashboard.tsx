@@ -7,7 +7,6 @@ import {
   Compass,
   MapPin,
   PhoneCall,
-  Radio,
   RefreshCcw,
   Route,
   ShieldAlert,
@@ -32,46 +31,66 @@ const channels = ['socket', 'push', 'sms', 'telegram', 'whatsapp', 'voice_call',
 
 const normalPoint = (): SafetyLocationPoint => ({
   id: `normal-${Date.now()}`,
+  userId: 'demo-user-ana',
   lat: 44.815,
   lon: 20.4672,
   accuracyMeters: 16,
   batteryPct: 73,
   networkState: 'online',
   source: 'demo_normal',
+  mode: 'demo_fast',
   createdAt: new Date().toISOString(),
 });
 
 const deviationPoint = (): SafetyLocationPoint => ({
   id: `deviation-${Date.now()}`,
+  userId: 'demo-user-ana',
   lat: 44.8218,
   lon: 20.4798,
   accuracyMeters: 18,
   batteryPct: 71,
   networkState: 'online',
   source: 'demo_deviation',
+  mode: 'demo_fast',
   createdAt: new Date().toISOString(),
 });
 
 function demoAlert(reason: string, sourceTransport: SafetyAlert['sourceTransport'] = 'backend'): SafetyAlert {
   const now = new Date().toISOString();
-  return {
+  const alert: SafetyAlert = {
     id: `alert-${Date.now()}`,
+    userId: 'demo-user-ana',
+    userDisplayName: 'Ana',
     severity: 'sos',
     status: 'sos_active',
     reason,
     sourceTransport,
     location: deviationPoint(),
     createdAt: now,
+    audioStatus: 'idle',
+    audioPolicy: {
+      alertId: `alert-${Date.now()}`,
+      accessMode: 'victim_started_one_way',
+      safeContactCanListen: true,
+      safeContactCanSpeak: false,
+      safeContactCanStartMicrophone: false,
+      startsOnlyAfterSos: true,
+    },
     deliveryAttempts: channels
       .filter((channel) => channel !== 'mesh')
       .map((channel) => ({
         id: `${channel}-${now}`,
+        alertId: `alert-${now}`,
         channel: channel as DeliveryAttempt['channel'],
         status: 'pending',
         detail: 'Pending fanout',
+        createdAt: now,
         updatedAt: now,
       })),
   };
+  alert.audioPolicy.alertId = alert.id;
+  alert.deliveryAttempts = alert.deliveryAttempts.map((attempt) => ({ ...attempt, alertId: alert.id }));
+  return alert;
 }
 
 export function SafetyDashboard() {
@@ -82,10 +101,7 @@ export function SafetyDashboard() {
     routeProfile: null,
     meshEnvelopes: [],
   });
-  const [status, setStatus] = useState('Demo ready');
-  const [audioStatus, setAudioStatus] = useState<
-    'idle' | 'connecting' | 'listening_live' | 'ended' | 'queued'
-  >('idle');
+  const [status, setStatus] = useState('Connecting to safety backend');
 
   const activeAlert = state.alerts[0];
   const latestLocation = state.latestLocation ?? activeAlert?.location ?? normalPoint();
@@ -98,8 +114,9 @@ export function SafetyDashboard() {
     try {
       const next = await getSafetyState();
       setState(next);
+      setStatus('Safety backend connected');
     } catch {
-      setStatus('Backend offline. Showing local demo state.');
+      setStatus('Safety backend unavailable. Start the server to run the demo.');
     }
   };
 
@@ -113,20 +130,17 @@ export function SafetyDashboard() {
       await action();
       await refresh();
       setStatus(`${label} complete`);
-    } catch {
-      setStatus(`${label} stored in demo state`);
+    } catch (error) {
+      setStatus(`${label} failed: ${error instanceof Error ? error.message : 'unknown error'}`);
     }
   };
 
   const simulateSOS = async (reason: string) => {
-    setAudioStatus('connecting');
     await run(`SOS via ${reason}`, async () => createAlert(demoAlert(reason)));
-    setAudioStatus('listening_live');
   };
 
   const simulateMesh = async () => {
     const alert = demoAlert('tap_pattern', 'mesh');
-    setAudioStatus('queued');
     await run('Offline SOS mesh relay', async () => ingestMesh(alert));
   };
 
@@ -205,7 +219,7 @@ export function SafetyDashboard() {
           </div>
 
           <div className="min-w-0 flex flex-col gap-4">
-            <AudioListener alertId={activeAlert?.id} status={audioStatus} />
+            <AudioListener alert={activeAlert} />
             <section className="rounded-md border border-slate-200 bg-white p-4">
               <div className="flex items-center gap-2">
                 <Compass className="h-5 w-5 text-blue-700" aria-hidden="true" />

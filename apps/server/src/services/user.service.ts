@@ -7,11 +7,21 @@ import {
 import { config } from "../configs/app.config";
 import UserModel from "../database/models/user.model";
 
-const imagekit = new ImageKit({
-  publicKey: config.IMAGEKIT.PUBLIC_KEY ?? "",
-  urlEndpoint: config.IMAGEKIT.URL_ENDPOINT ?? "",
-  privateKey: config.IMAGEKIT.PRIVATE_KEY ?? "",
-});
+const getImageKit = () => {
+  if (
+    !config.IMAGEKIT.PUBLIC_KEY ||
+    !config.IMAGEKIT.URL_ENDPOINT ||
+    !config.IMAGEKIT.PRIVATE_KEY
+  ) {
+    throw new InternalServerException("ImageKit is not configured");
+  }
+
+  return new ImageKit({
+    publicKey: config.IMAGEKIT.PUBLIC_KEY,
+    urlEndpoint: config.IMAGEKIT.URL_ENDPOINT,
+    privateKey: config.IMAGEKIT.PRIVATE_KEY,
+  });
+};
 
 export class UserService {
   public async findUserById(userId: string) {
@@ -24,7 +34,7 @@ export class UserService {
     if (!user) throw new NotFoundException("User not found");
 
     try {
-      const result = await imagekit.upload({
+      const result = await getImageKit().upload({
         file: avatar,
         fileName: `${user.firstName}_${user.lastName}_${Date.now()}_avatar`,
         extensions: [

@@ -6,12 +6,19 @@ import { SafeContact } from "../types";
 export const demoContacts: SafeContact[] = [
   {
     id: "contact-mila",
+    userId: "demo-user-ana",
     name: "Mila",
     phone: "+38160111222",
     email: "mila@example.com",
     telegramChatId: "demo-chat",
     whatsapp: "whatsapp:+38160111222",
     channels: ["socket", "push", "sms", "telegram", "whatsapp", "voice_call", "email"],
+    permissions: {
+      canReceiveWarnings: true,
+      canReceiveSOS: true,
+      canRequestLocation: true,
+      canAccessLiveAudioDuringSOS: true,
+    },
   },
 ];
 

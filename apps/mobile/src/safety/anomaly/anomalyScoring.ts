@@ -27,18 +27,17 @@ export function getTimeBucket(date: Date): string {
 }
 
 export function pseudoCell(point: { lat: number; lon: number }) {
-  return `${point.lat.toFixed(2)}:${point.lon.toFixed(2)}`;
+  return `${point.lat.toFixed(3)}:${point.lon.toFixed(3)}`;
 }
 
 export function minDistanceToKnownRoutes(
   point: SafetyLocationPoint,
-  routeLine: RouteProfile["routeLine"],
+  routeLines: RouteProfile["routeLines"],
 ) {
-  return Math.min(
-    ...routeLine.map((routePoint) =>
-      distanceMeters({ lat: point.lat, lon: point.lon }, routePoint),
-    ),
+  const routePoints = routeLines.flatMap((line) =>
+    line.coordinates.map(([lon, lat]) => ({ lat, lon })),
   );
+  return Math.min(...routePoints.map((routePoint) => distanceMeters(point, routePoint)));
 }
 
 export function scoreLocationAgainstProfile(
@@ -46,16 +45,19 @@ export function scoreLocationAgainstProfile(
   profile: RouteProfile,
 ): AnomalyScore {
   const knownCell = profile.h3Cells.includes(pseudoCell(point));
-  const distance = minDistanceToKnownRoutes(point, profile.routeLine);
-  const unusualTime = !profile.timeBuckets.includes(
+  const distance = minDistanceToKnownRoutes(point, profile.routeLines);
+  const knownBuckets = profile.routeLines.flatMap((line) => line.timeBuckets);
+  const unusualTime = !knownBuckets.includes(
     getTimeBucket(new Date(point.createdAt)),
   );
+  const poorAccuracy = Boolean(point.accuracyMeters && point.accuracyMeters > 200);
 
   let score = 0;
   if (!knownCell) score += 0.35;
   if (distance > 300) score += 0.35;
   if (distance > 800) score += 0.2;
   if (unusualTime) score += 0.1;
+  if (poorAccuracy && distance <= 1000) score = 0;
 
   const clipped = Math.min(score, 1);
   return {
@@ -63,9 +65,17 @@ export function scoreLocationAgainstProfile(
     distanceFromCorridorMeters: Math.round(distance),
     knownCell,
     unusualTime,
+    poorAccuracy,
+    ignoredBecauseAccuracy: poorAccuracy && distance <= 1000,
+    consecutiveHighScoreCount: 0,
+    threshold: 0.75,
     reason:
       clipped >= 0.75
         ? `Ana is ${Math.round(distance)}m away from her usual route.`
         : "Point matches the usual route corridor.",
+    explanationParts:
+      clipped >= 0.75
+        ? [`Point is ${Math.round(distance)}m from the route corridor.`]
+        : ["Point matches the usual route corridor."],
   };
 }

@@ -12,6 +12,9 @@ export const globalRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req: Request): boolean =>
+    process.env.SAFETY_DISABLE_RATE_LIMIT === "true" &&
+    req.path.startsWith("/api/v1/safety"),
 
   keyGenerator: (req: Request): string => {
     const userId = req.user?.id;

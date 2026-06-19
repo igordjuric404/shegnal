@@ -90,7 +90,7 @@ const startServer = async () => {
   try {
     await connectDatabase();
 
-    const PORT = Number(config.SERVER_PORT) || 5000;
+    const PORT = Number(config.SERVER_PORT) || 5002;
 
     server.listen(PORT, "0.0.0.0", () => {
       console.log(`🚀 Server listening on port ${PORT}`);

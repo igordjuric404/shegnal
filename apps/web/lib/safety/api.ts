@@ -1,6 +1,6 @@
 import { SafetyAlert, SafetyLocationPoint, SafetyState } from './types';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:5000/api/v1';
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:5002/api/v1';
 const SAFETY_BASE = `${API_BASE.replace(/\/$/, '')}/safety`;
 
 async function post<T>(path: string, body: unknown = {}) {

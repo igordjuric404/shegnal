@@ -11,7 +11,7 @@ export const locationModeIntervalsMs: Record<LocationMode, number | null> = {
 };
 
 export const safetyApiBaseUrl =
-  process.env.EXPO_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1";
+  process.env.EXPO_PUBLIC_API_BASE_URL || "http://localhost:5002/api/v1";
 
 export const demoUser = {
   id: "demo-user-ana",

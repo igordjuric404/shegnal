@@ -6,7 +6,7 @@ const appConfig = () => {
   const config = {
     NODE_ENV: getEnvironment("NODE_ENV", "development"),
     APP_ORIGIN: getEnvironment("APP_ORIGIN", "localhost"),
-    SERVER_PORT: getEnvironment("SERVER_PORT", "5000"),
+    SERVER_PORT: getEnvironment("SERVER_PORT", "5002"),
     BASE_PATH: getEnvironment("BASE_PATH", "/api/v1"),
     MONGO_URI: getEnvironment("MONGO_URI", ""),
     JWT: {

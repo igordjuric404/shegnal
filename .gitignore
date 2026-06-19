@@ -17,3 +17,7 @@
 
 ## node_modules ###
 node_modules/
+
+## local runtime data ###
+.safety-store*.json
+apps/server/.safety-store*.json

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_WEB_APP_URL as string;
+  const baseUrl = process.env.NEXT_PUBLIC_WEB_APP_URL ?? 'http://localhost:3000';
 
   return [
     {

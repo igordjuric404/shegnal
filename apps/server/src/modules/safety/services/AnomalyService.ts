@@ -7,7 +7,10 @@ import { safetyStore } from "./SafetyStore";
 
 const toRadians = (value: number) => (value * Math.PI) / 180;
 
-function distanceMeters(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+function distanceMeters(
+  a: { lat: number; lon: number },
+  b: { lat: number; lon: number },
+) {
   const earthRadius = 6_371_000;
   const dLat = toRadians(b.lat - a.lat);
   const dLon = toRadians(b.lon - a.lon);
@@ -28,7 +31,15 @@ function timeBucket(date: Date) {
   const hour = date.getHours();
   const weekday = day >= 1 && day <= 5 ? "weekday" : "weekend";
   const part =
-    hour < 6 ? "night" : hour < 10 ? "morning" : hour < 16 ? "day" : hour < 21 ? "evening" : "night";
+    hour < 6
+      ? "night"
+      : hour < 10
+        ? "morning"
+        : hour < 16
+          ? "day"
+          : hour < 21
+            ? "evening"
+            : "night";
   return `${weekday}_${part}`;
 }
 
@@ -58,14 +69,19 @@ export class AnomalyService {
     return demoRouteProfile;
   }
 
-  score(point: SafetyLocationPoint, profile = safetyStore.routeProfile ?? demoRouteProfile): AnomalyScore {
+  score(
+    point: SafetyLocationPoint,
+    profile = safetyStore.routeProfile ?? demoRouteProfile,
+  ): AnomalyScore {
     const knownCell = profile.h3Cells.includes(pseudoCell(point));
     const distance = Math.min(
       ...profile.routeLine.map((routePoint) =>
         distanceMeters({ lat: point.lat, lon: point.lon }, routePoint),
       ),
     );
-    const unusualTime = !profile.timeBuckets.includes(timeBucket(new Date(point.createdAt)));
+    const unusualTime = !profile.timeBuckets.includes(
+      timeBucket(new Date(point.createdAt)),
+    );
     let score = 0;
     if (!knownCell) score += 0.35;
     if (distance > 300) score += 0.35;

@@ -19,7 +19,9 @@ class AlertStateMachine {
   subscribe(listener: Listener) {
     this.listeners.add(listener);
     listener(this.activeAlert);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   getActiveAlert() {

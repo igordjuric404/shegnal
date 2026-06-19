@@ -23,7 +23,8 @@ export class SafetyController {
       latestLocation: safetyStore.latestLocation(),
       alerts: safetyStore.alerts,
       requests: safetyStore.requests,
-      routeProfile: safetyStore.routeProfile ?? this.anomalyService.seedDemoRoute(),
+      routeProfile:
+        safetyStore.routeProfile ?? this.anomalyService.seedDemoRoute(),
       meshEnvelopes: safetyStore.meshEnvelopes,
     });
   });
@@ -56,7 +57,9 @@ export class SafetyController {
   });
 
   fulfillLocationRequest = asyncHandler(async (req: Request, res: Response) => {
-    const request = safetyStore.requests.find((item) => item.id === req.body.requestId);
+    const request = safetyStore.requests.find(
+      (item) => item.id === req.body.requestId,
+    );
     if (request) {
       request.status = "fulfilled";
       request.pointId = req.body.pointId;
@@ -80,7 +83,9 @@ export class SafetyController {
   });
 
   resolveAlert = asyncHandler(async (req: Request, res: Response) => {
-    const alert = safetyStore.alerts.find((item) => item.id === req.params.alertId);
+    const alert = safetyStore.alerts.find(
+      (item) => item.id === req.params.alertId,
+    );
     if (alert) {
       alert.status = "resolved";
       alert.resolvedAt = new Date().toISOString();

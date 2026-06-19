@@ -1,12 +1,13 @@
 import { Server as SocketIOServer } from "socket.io";
 
-import {
-  DeliveryAttempt,
-  DeliveryChannel,
-  SafetyAlert,
-} from "../safety.types";
+import { DeliveryAttempt, DeliveryChannel, SafetyAlert } from "../safety.types";
 
-const warningChannels: DeliveryChannel[] = ["socket", "push", "telegram", "sms"];
+const warningChannels: DeliveryChannel[] = [
+  "socket",
+  "push",
+  "telegram",
+  "sms",
+];
 const sosChannels: DeliveryChannel[] = [
   "socket",
   "push",
@@ -21,15 +22,21 @@ export class DeliveryGateway {
   constructor(private io: SocketIOServer) {}
 
   async fanOutAlert(alert: SafetyAlert): Promise<SafetyAlert> {
-    const channels = alert.severity === "warning" ? warningChannels : sosChannels;
-    const attempts = await Promise.all(channels.map((channel) => this.send(channel, alert)));
+    const channels =
+      alert.severity === "warning" ? warningChannels : sosChannels;
+    const attempts = await Promise.all(
+      channels.map((channel) => this.send(channel, alert)),
+    );
     const nextAlert = { ...alert, deliveryAttempts: attempts };
     this.io.emit("safety:alert", nextAlert);
     this.io.emit("safety:delivery", attempts);
     return nextAlert;
   }
 
-  private async send(channel: DeliveryChannel, alert: SafetyAlert): Promise<DeliveryAttempt> {
+  private async send(
+    channel: DeliveryChannel,
+    alert: SafetyAlert,
+  ): Promise<DeliveryAttempt> {
     const now = new Date().toISOString();
     if (channel === "socket") {
       this.io.emit("safety:notification", alert);

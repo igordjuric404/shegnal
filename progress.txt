@@ -24,3 +24,22 @@ Started: 2026-06-19
   - Dependency installation is the current blocker for full lint/typecheck/browser validation; retry with stable network or pre-populated Yarn cache.
   - The initial safety implementation is demo-oriented and keeps external channels/LiveKit/native mesh behind adapter boundaries when credentials or native targets are unavailable.
 ---
+
+## 2026-06-20 00:00 - US-002 through US-010
+- Completed the remaining Ralph backlog and marked all 10 PRD stories as passing.
+- Implemented and verified the shared safety domain foundation, sparse/fresh location flows, route anomaly warnings, disguised walk companion and hidden safety panel, discreet trigger registry, offline SMS/mesh relay, multi-channel delivery, one-way SOS audio, and safe-contact cockpit.
+- Added a local web demo backend fallback when `NEXT_PUBLIC_API_BASE_URL` is unset so browser validation exercises the cockpit without requiring MongoDB or a running API server.
+- Fixed repository validation blockers in ESLint, Next.js environment defaults, c15t consent initialization, mobile build script, server type/lint issues, and responsive dashboard overflow.
+- Added safety regression tests for route anomaly behavior, LiveKit one-way token grants, delivery fanout isolation, and route profile demo data.
+- Validation:
+  - `yarn type-check` passed.
+  - `yarn lint` passed.
+  - `yarn test` passed, including `yarn build` and 5 node safety tests.
+  - `git diff --check` passed.
+  - Playwright dashboard verification passed at 1440, 1024, 768, and 375 px with no page/console errors and no horizontal overflow.
+- Files changed:
+  - Mobile safety modules under `apps/mobile/src/safety`, mobile home screen, and mobile build/lint config.
+  - Server safety module under `apps/server/src/modules/safety`, safety routes/controllers/services, and server bootstrap/lint config.
+  - Web cockpit under `apps/web/features/safety`, web safety API/types, Next.js config, app metadata, and consent-provider gating.
+  - Root test setup in `tests/safety.test.mjs`, `package.json`, `yarn.lock`, `prd.json`, and this progress log.
+---

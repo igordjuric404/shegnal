@@ -30,7 +30,12 @@ export type DeliveryChannel =
   | "email"
   | "mesh";
 
-export type DeliveryStatus = "pending" | "sent" | "delivered" | "failed" | "queued";
+export type DeliveryStatus =
+  | "pending"
+  | "sent"
+  | "delivered"
+  | "failed"
+  | "queued";
 
 export interface SafetyLocationPoint {
   id: string;
@@ -90,9 +95,9 @@ export interface RouteProfile {
   id: string;
   label: string;
   h3Cells: string[];
-  routeLine: Array<{ lat: number; lon: number }>;
+  routeLine: { lat: number; lon: number }[];
   timeBuckets: string[];
-  anchors: Array<{ label: string; lat: number; lon: number }>;
+  anchors: { label: string; lat: number; lon: number }[];
 }
 
 export interface AnomalyScore {

@@ -15,6 +15,7 @@
     "build": "yarn workspaces run build",
     "lint": "yarn workspaces run lint",
     "lint:fix": "yarn workspaces run lint",
+    "test": "yarn build && node --test tests/*.test.mjs",
     "type-check": "yarn workspaces run type-check",
     "format": "yarn workspaces run format",
     "format:check": "yarn workspaces run format:check",
@@ -33,6 +34,7 @@
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.1.2",
+    "playwright": "1.61.0",
     "prettier": "^3.6.2",
     "typescript": "^5.9.3"
   },

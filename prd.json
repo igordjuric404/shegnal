@@ -16,7 +16,7 @@
       ],
       "priority": 1,
       "passes": true,
-      "notes": "Locatr imported, Ralph installed under .ralph, Codex dry-run supported, root prd/progress state created. Full typecheck is blocked until dependencies install; Yarn/npm installs hung before creating node_modules."
+      "notes": "Locatr imported, Ralph installed under .ralph, Codex dry-run supported, root prd/progress state created. Dependencies are now installed and full validation passes."
     },
     {
       "id": "US-002",
@@ -30,8 +30,8 @@
         "Typecheck passes"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Shared mobile safety foundation implemented with typed location/alert/trigger/mesh/anomaly/audio/delivery models, alert state machine, outbox stores, and demo fixtures. Verified by yarn type-check, yarn lint, yarn test, and browser cockpit flow."
     },
     {
       "id": "US-003",
@@ -49,8 +49,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Sparse beacon/fresh request flow implemented across mobile services, server endpoints/socket events, outbox persistence, and dashboard last-known/fresh-location controls. Verified by yarn type-check, yarn lint, yarn test, and Playwright dashboard interaction."
     },
     {
       "id": "US-004",
@@ -69,8 +69,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Route trainer, anomaly scoring, two-point warning eligibility, demo route controls, server evaluation, warning fanout, and dashboard corridor/deviation view implemented. Verified by node tests and Playwright route-deviation flow."
     },
     {
       "id": "US-005",
@@ -86,8 +86,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Disguised Walk Companion home, hidden safety panel, title-tap/compass access affordances, safe contacts, trigger settings, test warning/SOS, mesh, audio, and ordinary first-glance UI implemented. Verified by type-check and dashboard browser review."
     },
     {
       "id": "US-006",
@@ -106,8 +106,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Trigger registry and discreet tap, volume, voice phrase, shortcut deep link, Watch, simulator, and debug overlay flows implemented; dashboard alert reasons cover tap_pattern, volume_pattern, voice_phrase, action_button, and apple_watch. Verified by type-check and browser SOS controls."
     },
     {
       "id": "US-007",
@@ -127,8 +127,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Offline-first SOS storage, signed mesh envelopes, bounded relay/dedupe, mock mesh transport, Bridgefy/Nearby/Multipeer adapter stubs, SMS interfaces, mesh ingest endpoint, and dashboard relay status implemented. Verified by tests and Playwright mesh relay flow."
     },
     {
       "id": "US-008",
@@ -146,8 +146,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "DeliveryGateway supports socket, push, SMS, Telegram, WhatsApp, voice_call, and email with non-blocking attempts, safe-contact filtering, rich message context, and dashboard delivery matrix. Verified by tests and browser fanout display."
     },
     {
       "id": "US-009",
@@ -166,8 +166,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 9,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "SOS-triggered one-way audio services, LiveKit publisher/subscriber token role enforcement, resolve-stop path, queued evidence fallback metadata, and dashboard AudioListener states implemented. Verified by token tests and browser audio state flow."
     },
     {
       "id": "US-010",
@@ -186,8 +186,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 10,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Safe-contact cockpit is the first screen with map, fresh request, warnings/SOS timeline, delivery matrix, audio, demo controls for normal/deviation/offline mesh/all triggers, and responsive layout verified at 375/768/1024/1440."
     }
   ]
 }

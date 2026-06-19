@@ -15,6 +15,8 @@ module.exports = defineConfig([
       "coverage/*",
       "**/*.gen.ts",
     ],
-    rules: ["error", { endOfLine: "auto" }],
+    rules: {
+      "prettier/prettier": ["error", { endOfLine: "auto" }],
+    },
   },
 ]);

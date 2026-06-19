@@ -57,14 +57,14 @@ app.use(cookieParser());
 app.use(passport.initialize());
 app.use(globalRateLimiter);
 
-app.get('/', (_req: Request, res: Response): void => {
+app.get("/", (_req: Request, res: Response): void => {
   res.status(HTTPSTATUS.OK).json({
-      message: "Hello World!",
-    });
+    message: "Hello World!",
+  });
 });
 
-app.get('/health', (_req: Request, res: Response): void => {
-  res.status(HTTPSTATUS.OK).send('OK'); 
+app.get("/health", (_req: Request, res: Response): void => {
+  res.status(HTTPSTATUS.OK).send("OK");
 });
 
 app.use(`${BASE_PATH}/auth`, authRoutes);

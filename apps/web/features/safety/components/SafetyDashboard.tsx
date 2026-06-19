@@ -174,7 +174,7 @@ export function SafetyDashboard() {
         </section>
 
         <section className="grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="min-w-0 rounded-md border border-slate-200 bg-white p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Route className="h-5 w-5 text-emerald-700" aria-hidden="true" />
@@ -204,7 +204,7 @@ export function SafetyDashboard() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="min-w-0 flex flex-col gap-4">
             <AudioListener alertId={activeAlert?.id} status={audioStatus} />
             <section className="rounded-md border border-slate-200 bg-white p-4">
               <div className="flex items-center gap-2">
@@ -232,7 +232,7 @@ export function SafetyDashboard() {
         </section>
 
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="min-w-0 rounded-md border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2">
               <Bell className="h-5 w-5 text-red-700" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-slate-950">Alert Timeline</h2>
@@ -254,12 +254,12 @@ export function SafetyDashboard() {
             </div>
           </div>
 
-          <div className="rounded-md border border-slate-200 bg-white p-4">
+          <div className="min-w-0 rounded-md border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2">
               <PhoneCall className="h-5 w-5 text-blue-700" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-slate-950">Delivery Matrix</h2>
             </div>
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3 max-w-full overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">

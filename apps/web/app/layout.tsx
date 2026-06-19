@@ -16,7 +16,7 @@ const APP_DEFAULT_TITLE = "Locatr - Track your family's location";
 const APP_TITLE_TEMPLATE = `%s | ${APP_NAME}`;
 const APP_DESCRIPTION =
   'Locatr, helps you keep track of your devices and loved ones with real-time location services.';
-const APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL as string;
+const APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,
@@ -56,43 +56,52 @@ const poppins = Poppins({
   variable: '--font-poppins',
 });
 
+const AppShell = ({ children }: { children: React.ReactNode }) => (
+  <RenderMounted>
+    <Providers>
+      <main>{children}</main>
+    </Providers>
+    <Analytics />
+    <SpeedInsights />
+    {process.env.NODE_ENV === 'production' && (
+      <>
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+        )}
+        {process.env.NEXT_PUBLIC_GTM_ID && (
+          <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
+        )}
+      </>
+    )}
+  </RenderMounted>
+);
+
 const RootLayout = ({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) => {
+  const c15tEnabled = Boolean(process.env.NEXT_PUBLIC_C15T_URL);
+
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable}`}>
       <body className="font-main">
-        <ConsentManagerProvider
-          options={{
-            mode: 'c15t',
-            backendURL: '/api/c15t',
-            consentCategories: ['necessary', 'experience', 'measurement'],
-            ignoreGeoLocation: true,
-          }}
-        >
-          <CookieBanner />
-          <ConsentManagerDialog />
-
-          <RenderMounted>
-            <Providers>
-              <main>{children}</main>
-            </Providers>
-            <Analytics />
-            <SpeedInsights />
-            {process.env.NODE_ENV === 'production' && (
-              <>
-                {process.env.NEXT_PUBLIC_GA_ID && (
-                  <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-                )}
-                {process.env.NEXT_PUBLIC_GTM_ID && (
-                  <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
-                )}
-              </>
-            )}
-          </RenderMounted>
-        </ConsentManagerProvider>
+        {c15tEnabled ? (
+          <ConsentManagerProvider
+            options={{
+              mode: 'c15t',
+              backendURL: '/api/c15t',
+              consentCategories: ['necessary', 'experience', 'measurement'],
+              ignoreGeoLocation: true,
+            }}
+          >
+            <CookieBanner />
+            <ConsentManagerDialog />
+            <AppShell>{children}</AppShell>
+          </ConsentManagerProvider>
+        ) : (
+          <AppShell>{children}</AppShell>
+        )}
       </body>
     </html>
   );

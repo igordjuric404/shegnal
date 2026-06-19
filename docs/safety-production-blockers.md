@@ -208,12 +208,13 @@ Required evidence:
 Implemented:
 - Offline coordinator saves local alert, creates protocol mesh envelope, attempts SMS, and starts audio fallback.
 - Backend validates/dedupes mesh ingest and fans out mesh alerts.
+- Direct backend alerts are marked backend-sourced; hidden-panel SOS no longer bypasses backend delivery with a direct mesh send.
 
 Blocked:
 - `expo-sms` is not installed.
 - Android direct SMS native module is not present.
 - Bridgefy/Nearby/Multipeer are not real transports in this repo.
-- Mock mesh is now opt-in via `EXPO_PUBLIC_SAFETY_MESH_TRANSPORT=mock`.
+- Mock mesh is now opt-in via `EXPO_PUBLIC_SAFETY_MESH_TRANSPORT=mock`; native mesh transports report unavailable until installed.
 
 Unlock steps:
 1. Install `expo-sms`.

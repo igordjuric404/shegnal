@@ -1,6 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { AudioChunk, MeshEnvelope, SafetyAlert, SafetyLocationPoint } from "../types";
+import {
+  AudioChunk,
+  MeshEnvelope,
+  SafetyAlert,
+  SafetyLocationPoint,
+} from "../types";
 
 type OutboxRecord =
   | { kind: "location"; payload: SafetyLocationPoint }
@@ -32,7 +37,9 @@ class EventOutbox {
   add(record: OutboxRecord) {
     this.records = [
       record,
-      ...this.records.filter((existing) => this.recordId(existing) !== this.recordId(record)),
+      ...this.records.filter(
+        (existing) => this.recordId(existing) !== this.recordId(record),
+      ),
     ];
     this.persistSoon();
   }
@@ -49,7 +56,9 @@ class EventOutbox {
   }
 
   removeById(id: string) {
-    this.records = this.records.filter((record) => this.recordId(record) !== id);
+    this.records = this.records.filter(
+      (record) => this.recordId(record) !== id,
+    );
     this.persistSoon();
   }
 
@@ -68,9 +77,11 @@ class EventOutbox {
   }
 
   private persistSoon() {
-    AsyncStorage.setItem(storageKey, JSON.stringify(this.records)).catch((error: unknown) => {
-      this.lastError = error instanceof Error ? error.message : String(error);
-    });
+    AsyncStorage.setItem(storageKey, JSON.stringify(this.records)).catch(
+      (error: unknown) => {
+        this.lastError = error instanceof Error ? error.message : String(error);
+      },
+    );
   }
 }
 

@@ -11,7 +11,8 @@ export class RouteAnomalyDetector {
     if (!profile) return null;
 
     const score = scoreLocationAgainstProfile(point, profile);
-    this.consecutiveHighScores = score.score >= 0.75 ? this.consecutiveHighScores + 1 : 0;
+    this.consecutiveHighScores =
+      score.score >= 0.75 ? this.consecutiveHighScores + 1 : 0;
 
     if (this.consecutiveHighScores >= 2) {
       await alertStateMachine.startWarning("route_anomaly", point);

@@ -50,9 +50,18 @@ export class VolumeButtonTrigger {
     this.config = {
       ...this.config,
       ...config,
-      requiredPresses: Math.min(5, Math.max(2, config.requiredPresses ?? this.config.requiredPresses)),
-      windowMs: Math.min(3_000, Math.max(500, config.windowMs ?? this.config.windowMs)),
-      resetVolumeLevel: Math.min(0.9, Math.max(0.1, config.resetVolumeLevel ?? this.config.resetVolumeLevel)),
+      requiredPresses: Math.min(
+        5,
+        Math.max(2, config.requiredPresses ?? this.config.requiredPresses),
+      ),
+      windowMs: Math.min(
+        3_000,
+        Math.max(500, config.windowMs ?? this.config.windowMs),
+      ),
+      resetVolumeLevel: Math.min(
+        0.9,
+        Math.max(0.1, config.resetVolumeLevel ?? this.config.resetVolumeLevel),
+      ),
       cooldownMs: Math.max(3_000, config.cooldownMs ?? this.config.cooldownMs),
     };
   }
@@ -72,12 +81,15 @@ export class VolumeButtonTrigger {
           : volume < this.lastVolume
             ? "down"
             : "unknown";
-    const delta = this.lastVolume === null ? 1 : Math.abs(volume - this.lastVolume);
+    const delta =
+      this.lastVolume === null ? 1 : Math.abs(volume - this.lastVolume);
     this.lastVolume = volume;
     if (delta < this.config.minDeltaToCount) return false;
 
     this.presses.push({ atMs: nowMs, volume, direction });
-    this.presses = this.presses.filter((event) => nowMs - event.atMs <= this.config.windowMs);
+    this.presses = this.presses.filter(
+      (event) => nowMs - event.atMs <= this.config.windowMs,
+    );
 
     if (this.presses.length < this.config.requiredPresses) return false;
     this.status = "matched";

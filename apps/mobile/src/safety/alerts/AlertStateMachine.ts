@@ -35,7 +35,9 @@ class AlertStateMachine {
 
   async startSOS(reason: TriggerReason, location?: SafetyLocationPoint) {
     const alert = await this.start("sos", reason, location);
-    await audioStreamService.startForAlert(alert.id, { initiatedBy: "victim_sos" });
+    await audioStreamService.startForAlert(alert.id, {
+      initiatedBy: "victim_sos",
+    });
     return alert;
   }
 
@@ -74,7 +76,15 @@ class AlertStateMachine {
     const channels =
       severity === "warning"
         ? warningChannels
-        : (["socket", "push", "sms", "telegram", "whatsapp", "voice_call", "email"] as const);
+        : ([
+            "socket",
+            "push",
+            "sms",
+            "telegram",
+            "whatsapp",
+            "voice_call",
+            "email",
+          ] as const);
     const alert: SafetyAlert = {
       id: `alert-${Date.now()}`,
       userId: demoUser.id,

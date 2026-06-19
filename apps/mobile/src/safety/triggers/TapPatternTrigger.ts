@@ -23,7 +23,9 @@ export type DetectedTap = {
 };
 
 export function computeMagnitude(sample: { x: number; y: number; z: number }) {
-  return Math.sqrt(sample.x * sample.x + sample.y * sample.y + sample.z * sample.z);
+  return Math.sqrt(
+    sample.x * sample.x + sample.y * sample.y + sample.z * sample.z,
+  );
 }
 
 export function removeGravityApproximation(magnitude: number) {
@@ -57,11 +59,15 @@ export function scorePatternMatch(
     const deltaRatio = Math.abs(value - expectedValue) / expectedValue;
     return Math.max(0, 1 - deltaRatio / toleranceRatio);
   });
-  const confidence = scores.reduce((sum, value) => sum + value, 0) / scores.length;
+  const confidence =
+    scores.reduce((sum, value) => sum + value, 0) / scores.length;
   return {
     matched: confidence >= 0.78,
     confidence,
-    reason: confidence >= 0.78 ? "Pattern matched" : "Pattern confidence below threshold",
+    reason:
+      confidence >= 0.78
+        ? "Pattern matched"
+        : "Pattern confidence below threshold",
   };
 }
 
@@ -90,7 +96,8 @@ export class TapPatternTrigger {
   constructor(private onMatch: () => Promise<void> | void = () => undefined) {}
 
   record(intervalsMs: number[], peakMagnitudes: number[] = []) {
-    if (intervalsMs.length < 2) throw new Error("Tap pattern requires at least three taps");
+    if (intervalsMs.length < 2)
+      throw new Error("Tap pattern requires at least three taps");
     this.config = { ...this.config, intervalsMs, peakMagnitudes };
   }
 
@@ -118,7 +125,10 @@ export class TapPatternTrigger {
     return this.config;
   }
 
-  handleSample(sample: { x: number; y: number; z: number }, nowMs = Date.now()) {
+  handleSample(
+    sample: { x: number; y: number; z: number },
+    nowMs = Date.now(),
+  ) {
     if (this.status !== "armed" && this.status !== "recording") return false;
     if (nowMs < this.cooldownUntilMs) {
       this.status = "cooldown";
@@ -150,13 +160,16 @@ export class TapPatternTrigger {
     const expectedTapCount = this.config.intervalsMs.length + 1;
     if (this.detectedTaps.length < expectedTapCount) return false;
     const recent = this.detectedTaps.slice(-expectedTapCount);
-    const observed = recent.slice(1).map((tap, index) => tap.atMs - recent[index].atMs);
+    const observed = recent
+      .slice(1)
+      .map((tap, index) => tap.atMs - recent[index].atMs);
     const result = scorePatternMatch(
       observed,
       this.config.intervalsMs,
       this.config.toleranceRatio,
     );
-    if (!result.matched || result.confidence < this.config.requiredConfidence) return false;
+    if (!result.matched || result.confidence < this.config.requiredConfidence)
+      return false;
 
     this.status = "matched";
     this.detectedTaps = [];

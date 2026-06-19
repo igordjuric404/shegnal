@@ -35,7 +35,8 @@ export class AudioStreamService {
           body: JSON.stringify({ userId: "demo-user-ana" }),
         },
       );
-      if (!response.ok) throw new Error(`publisher token unavailable: ${response.status}`);
+      if (!response.ok)
+        throw new Error(`publisher token unavailable: ${response.status}`);
       const { roomName, token, url } = (await response.json()) as {
         roomName: string;
         token: string;
@@ -52,7 +53,8 @@ export class AudioStreamService {
       const chunk = await this.fallback.recordChunk(alertId);
       if (chunk.status === "failed") this.status = "failed";
       return {
-        status: chunk.status === "queued" ? ("queued" as const) : ("failed" as const),
+        status:
+          chunk.status === "queued" ? ("queued" as const) : ("failed" as const),
         chunk,
         error: error instanceof Error ? error.message : String(error),
       };

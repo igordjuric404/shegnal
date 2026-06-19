@@ -31,9 +31,19 @@ export async function getCurrentLocationPermissionState(): Promise<LocationPermi
     } catch {
       background = null;
     }
-    return summarize(foreground, background, foreground.granted ? "Foreground location granted" : "Foreground location unavailable");
+    return summarize(
+      foreground,
+      background,
+      foreground.granted
+        ? "Foreground location granted"
+        : "Foreground location unavailable",
+    );
   } catch (error) {
-    return summarize(null, null, `Location permission status unavailable: ${error instanceof Error ? error.message : String(error)}`);
+    return summarize(
+      null,
+      null,
+      `Location permission status unavailable: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 
@@ -55,7 +65,11 @@ export async function ensureForegroundLocationPermission(): Promise<LocationPerm
         : "Foreground location permission denied",
     );
   } catch (error) {
-    return summarize(null, null, `Foreground location request failed: ${error instanceof Error ? error.message : String(error)}`);
+    return summarize(
+      null,
+      null,
+      `Foreground location request failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 

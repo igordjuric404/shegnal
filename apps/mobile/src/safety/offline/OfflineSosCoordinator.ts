@@ -16,7 +16,9 @@ export class OfflineSosCoordinator {
   }) {
     eventOutbox.add({ kind: "alert", payload: input.alert });
     try {
-      await meshService.broadcast(createMeshEnvelope(input.alert, demoUser.deviceId));
+      await meshService.broadcast(
+        createMeshEnvelope(input.alert, demoUser.deviceId),
+      );
     } catch (error) {
       console.warn(
         "Mesh broadcast unavailable; continuing SMS/audio offline fallback",
@@ -30,7 +32,9 @@ export class OfflineSosCoordinator {
       location: input.location,
       reason: input.reason,
     });
-    await audioStreamService.startForAlert(input.alert.id, { initiatedBy: "demo_sos" });
+    await audioStreamService.startForAlert(input.alert.id, {
+      initiatedBy: "demo_sos",
+    });
   }
 }
 

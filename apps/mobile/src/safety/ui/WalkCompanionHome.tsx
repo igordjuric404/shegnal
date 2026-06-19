@@ -1,4 +1,9 @@
-import { Compass, Footprints, MapPinned, ShieldCheck } from "lucide-react-native";
+import {
+  Compass,
+  Footprints,
+  MapPinned,
+  ShieldCheck,
+} from "lucide-react-native";
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,7 +19,11 @@ export function WalkCompanionHome() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [distanceKm, setDistanceKm] = useState(2.4);
   const routeNotes = useMemo(
-    () => ["Park loop clear", "Sparse 5-minute mode", "Weather: 22C, light wind"],
+    () => [
+      "Park loop clear",
+      "Sparse 5-minute mode",
+      "Weather: 22C, light wind",
+    ],
     [],
   );
 
@@ -32,7 +41,9 @@ export function WalkCompanionHome() {
             className="min-h-11 justify-center"
             onPress={onTitlePress}
           >
-            <Text className="text-2xl font-bold text-slate-950">Today&apos;s Walk</Text>
+            <Text className="text-2xl font-bold text-slate-950">
+              Today&apos;s Walk
+            </Text>
           </Pressable>
           <Text className="text-sm text-slate-600">
             Battery-friendly route companion

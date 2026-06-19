@@ -28,8 +28,20 @@ export const demoRouteProfile: RouteProfile = {
     },
   ],
   anchors: [
-    { id: "anchor-home", label: "home", lat: 44.8125, lon: 20.4612, confidence: 0.9 },
-    { id: "anchor-park", label: "other", lat: 44.816, lon: 20.4691, confidence: 0.82 },
+    {
+      id: "anchor-home",
+      label: "home",
+      lat: 44.8125,
+      lon: 20.4612,
+      confidence: 0.9,
+    },
+    {
+      id: "anchor-park",
+      label: "other",
+      lat: 44.816,
+      lon: 20.4691,
+      confidence: 0.82,
+    },
   ],
   sampleCount: 25,
   minSamplesRequired: 5,

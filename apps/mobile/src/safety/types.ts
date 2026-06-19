@@ -20,10 +20,20 @@ export type LocationSource =
   | "demo_deviation"
   | "mesh_relay";
 
-export type NetworkState = "online" | "offline" | "poor" | "mesh_only" | "unknown";
+export type NetworkState =
+  | "online"
+  | "offline"
+  | "poor"
+  | "mesh_only"
+  | "unknown";
 
 export type AlertSeverity = "warning" | "sos";
-export type AlertStatus = "idle" | "warning" | "sos_active" | "resolved" | "cancelled";
+export type AlertStatus =
+  | "idle"
+  | "warning"
+  | "sos_active"
+  | "resolved"
+  | "cancelled";
 
 export type TriggerReason =
   | "manual_hidden_ui"
@@ -180,14 +190,20 @@ export interface RouteProfile {
   h3Resolution: number;
   h3Cells: string[];
   frequentCells: string[];
-  routeLines: Array<{
+  routeLines: {
     id: string;
     name: string;
     coordinates: [number, number][];
     timeBuckets: string[];
     sampleCount: number;
-  }>;
-  anchors: Array<{ id: string; label: string; lat: number; lon: number; confidence: number }>;
+  }[];
+  anchors: {
+    id: string;
+    label: string;
+    lat: number;
+    lon: number;
+    confidence: number;
+  }[];
   sampleCount: number;
   minSamplesRequired: number;
   lastTrainedAt: string;

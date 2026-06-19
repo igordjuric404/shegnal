@@ -29,7 +29,8 @@ export class TriggerRegistry {
   }
 
   async trigger(reason: TriggerReason) {
-    if (!this.armed && reason !== "hidden_panel" && reason !== "demo") return null;
+    if (!this.armed && reason !== "hidden_panel" && reason !== "demo")
+      return null;
     return alertStateMachine.startSOS(reason);
   }
 

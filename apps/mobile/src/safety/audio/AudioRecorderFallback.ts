@@ -3,7 +3,10 @@ import { eventOutbox } from "../db/eventOutbox";
 import { AudioChunk } from "../types";
 
 export interface AudioRecordingAdapter {
-  recordChunk(alertId: string, durationSeconds: number): Promise<{
+  recordChunk(
+    alertId: string,
+    durationSeconds: number,
+  ): Promise<{
     localUri: string;
     sizeBytes?: number;
   }>;
@@ -13,7 +16,9 @@ export interface AudioRecordingAdapter {
 class UnsupportedRecordingAdapter implements AudioRecordingAdapter {
   recordChunk(): Promise<{ localUri: string; sizeBytes?: number }> {
     return Promise.reject(
-      new Error("AUDIO_RECORDER_UNAVAILABLE: install expo-audio or provide a recording adapter"),
+      new Error(
+        "AUDIO_RECORDER_UNAVAILABLE: install expo-audio or provide a recording adapter",
+      ),
     );
   }
 
@@ -23,12 +28,20 @@ class UnsupportedRecordingAdapter implements AudioRecordingAdapter {
 }
 
 export class AudioRecorderFallback {
-  constructor(private adapter: AudioRecordingAdapter = new UnsupportedRecordingAdapter()) {}
+  constructor(
+    private adapter: AudioRecordingAdapter = new UnsupportedRecordingAdapter(),
+  ) {}
 
-  async recordChunk(alertId: string, durationSeconds = 15): Promise<AudioChunk> {
+  async recordChunk(
+    alertId: string,
+    durationSeconds = 15,
+  ): Promise<AudioChunk> {
     const id = `audio-${alertId}-${Date.now()}`;
     try {
-      const recording = await this.adapter.recordChunk(alertId, durationSeconds);
+      const recording = await this.adapter.recordChunk(
+        alertId,
+        durationSeconds,
+      );
       const chunk: AudioChunk = {
         id,
         alertId,

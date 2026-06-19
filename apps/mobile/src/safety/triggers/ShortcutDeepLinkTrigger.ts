@@ -14,9 +14,12 @@ export type NativeSafetyTriggerEvent = {
 
 export class ShortcutDeepLinkTrigger {
   private seenIds = new Set<string>();
-  private status: "not_configured" | "listening" | "triggered" | "error" = "not_configured";
+  private status: "not_configured" | "listening" | "triggered" | "error" =
+    "not_configured";
 
-  constructor(private onTrigger: () => Promise<void> | void = () => undefined) {}
+  constructor(
+    private onTrigger: () => Promise<void> | void = () => undefined,
+  ) {}
 
   parseUrl(url: string): NativeSafetyTriggerEvent | null {
     try {

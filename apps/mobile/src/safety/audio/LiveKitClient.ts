@@ -28,9 +28,15 @@ class UnsupportedLiveKitAdapter implements LiveKitPublisherAdapter {
 }
 
 export class LiveKitClient {
-  constructor(private adapter: LiveKitPublisherAdapter = new UnsupportedLiveKitAdapter()) {}
+  constructor(
+    private adapter: LiveKitPublisherAdapter = new UnsupportedLiveKitAdapter(),
+  ) {}
 
-  async connect(roomName: string, token: string, url = process.env.EXPO_PUBLIC_LIVEKIT_URL) {
+  async connect(
+    roomName: string,
+    token: string,
+    url = process.env.EXPO_PUBLIC_LIVEKIT_URL,
+  ) {
     if (!url) throw new Error("LIVEKIT_URL_NOT_CONFIGURED");
     await this.adapter.connect(url, token, roomName);
   }

@@ -15,14 +15,18 @@ export type SmsFallbackResult = {
 
 type ExpoSmsModule = {
   isAvailableAsync(): Promise<boolean>;
-  sendSMSAsync(recipients: string[], message: string): Promise<{ result?: string }>;
+  sendSMSAsync(
+    recipients: string[],
+    message: string,
+  ): Promise<{ result?: string }>;
 };
 
 async function loadExpoSms(): Promise<ExpoSmsModule | null> {
   try {
-    const dynamicImport = new Function("specifier", "return import(specifier)") as (
-      specifier: string,
-    ) => Promise<ExpoSmsModule>;
+    const dynamicImport = new Function(
+      "specifier",
+      "return import(specifier)",
+    ) as (specifier: string) => Promise<ExpoSmsModule>;
     return await dynamicImport("expo-sms");
   } catch {
     return null;
@@ -39,7 +43,10 @@ export class SmsFallbackService {
   }): Promise<SmsFallbackResult> {
     const recipients = input.safeContactPhones.filter(Boolean);
     if (recipients.length === 0) {
-      return { status: "unavailable", detail: "No safe-contact phone numbers configured" };
+      return {
+        status: "unavailable",
+        detail: "No safe-contact phone numbers configured",
+      };
     }
 
     const message = this.composeMessage(input);
@@ -48,7 +55,10 @@ export class SmsFallbackService {
         for (const phone of recipients) {
           await NativeModules.DirectSms.sendSms(phone, message);
         }
-        return { status: "direct_sms_sent", detail: "Android direct SMS accepted by native module" };
+        return {
+          status: "direct_sms_sent",
+          detail: "Android direct SMS accepted by native module",
+        };
       } catch {
         // Fall through to composer.
       }
@@ -56,15 +66,24 @@ export class SmsFallbackService {
 
     const sms = await loadExpoSms();
     if (!sms) {
-      return { status: "unavailable", detail: "expo-sms is not installed in this build" };
+      return {
+        status: "unavailable",
+        detail: "expo-sms is not installed in this build",
+      };
     }
     try {
       const available = await sms.isAvailableAsync();
       if (!available) {
-        return { status: "unavailable", detail: "System SMS composer is unavailable" };
+        return {
+          status: "unavailable",
+          detail: "System SMS composer is unavailable",
+        };
       }
       await sms.sendSMSAsync(recipients, message);
-      return { status: "composer_opened", detail: "System SMS composer opened for user confirmation" };
+      return {
+        status: "composer_opened",
+        detail: "System SMS composer opened for user confirmation",
+      };
     } catch (error) {
       return {
         status: "failed",

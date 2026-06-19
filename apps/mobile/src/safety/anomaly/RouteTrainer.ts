@@ -18,7 +18,9 @@ export class RouteTrainer {
           name: label,
           coordinates: points.map((point) => [point.lon, point.lat]),
           timeBuckets: Array.from(
-            new Set(points.map((point) => getTimeBucket(new Date(point.createdAt)))),
+            new Set(
+              points.map((point) => getTimeBucket(new Date(point.createdAt))),
+            ),
           ),
           sampleCount: points.length,
         },
@@ -26,7 +28,13 @@ export class RouteTrainer {
       anchors:
         points.length > 0
           ? [
-              { id: "anchor-start", label: "home", lat: points[0].lat, lon: points[0].lon, confidence: 0.7 },
+              {
+                id: "anchor-start",
+                label: "home",
+                lat: points[0].lat,
+                lon: points[0].lon,
+                confidence: 0.7,
+              },
               {
                 id: "anchor-end",
                 label: "other",

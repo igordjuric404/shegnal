@@ -373,7 +373,8 @@ export class SafetyController {
   );
 
   createAlert = asyncHandler(async (req: Request, res: Response) => {
-    const alert = normalizeAlert(alertSchema.parse(req.body));
+    const input = alertSchema.parse(req.body);
+    const alert = normalizeAlert({ ...input, sourceTransport: "backend" });
     const delivered = await this.deliveryGateway.fanOutAlert(alert);
     await safetyStore.upsertAlert(delivered);
     return res.status(HTTPSTATUS.CREATED).json({ alert: delivered });

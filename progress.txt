@@ -69,15 +69,19 @@ Started: 2026-06-19
 - Re-checked the quality audit against the persistent production-readiness goal.
 - Tightened mesh behavior so `MeshService` no longer defaults to `MockMeshTransport`; mock mesh is now opt-in with `EXPO_PUBLIC_SAFETY_MESH_TRANSPORT=mock`, and the default transport reports unavailable.
 - Made offline SOS continue to SMS/audio fallback if mesh transport is unavailable.
+- Removed the hidden panel's direct post-SOS mesh broadcast and made backend-accepted direct alerts normalize to `sourceTransport: "backend"`.
+- Changed the Bridgefy placeholder from `stub` to an explicit unavailable transport.
 - Added `docs/safety-production-blockers.md`, covering all 13 original features with concrete blockers, unlock steps, and required evidence for production readiness.
 - Added tests that enforce:
   - mobile mesh does not default to mock transport outside explicit demo mode,
+  - mobile mesh transports do not expose stub capability,
+  - backend-accepted direct alerts are backend-sourced,
   - the production blocker matrix covers all 13 feature specs,
   - every blocker entry includes unlock steps and required evidence.
 - Validation:
-  - `yarn type-check` passed.
-  - `yarn lint` passed.
-  - `yarn test` passed, including production build and 10 skeptical safety tests.
+  - Server, web, and mobile type-checks passed via local workspace `tsc` binaries.
+  - Server ESLint, web Next lint, and mobile Expo lint passed via local workspace binaries.
+  - Server build plus `node --test tests/*.test.mjs` passed with 12 skeptical safety tests.
   - `git diff --check` passed.
   - `./.ralph/ralph.sh --tool codex --dry-run` passed.
 ---

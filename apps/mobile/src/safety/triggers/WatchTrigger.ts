@@ -24,7 +24,12 @@ export type WatchSafetyMessage =
       watchMessageId: string;
     };
 
-export type WatchTriggerStatus = "not_configured" | "simulator" | "listening" | "triggered" | "error";
+export type WatchTriggerStatus =
+  | "not_configured"
+  | "simulator"
+  | "listening"
+  | "triggered"
+  | "error";
 
 export class WatchTrigger {
   private seenIds = new Set<string>();
@@ -65,12 +70,16 @@ export class WatchTrigger {
     return this.status;
   }
 
-  private isValidMessage(message: Partial<WatchSafetyMessage>): message is WatchSafetyMessage {
+  private isValidMessage(
+    message: Partial<WatchSafetyMessage>,
+  ): message is WatchSafetyMessage {
     return (
       message.reason === "apple_watch" &&
       typeof message.watchMessageId === "string" &&
       typeof message.createdAt === "string" &&
-      ["SOS", "CHECK_IN", "START_WALK", "CANCEL_SOS"].includes(String(message.type))
+      ["SOS", "CHECK_IN", "START_WALK", "CANCEL_SOS"].includes(
+        String(message.type),
+      )
     );
   }
 }

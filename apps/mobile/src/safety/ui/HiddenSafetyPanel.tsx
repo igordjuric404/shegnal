@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { alertStateMachine } from "../alerts/AlertStateMachine";
-import { simulateDeviation, simulateNormalCommute } from "../anomaly/DemoRouteSeeder";
+import {
+  simulateDeviation,
+  simulateNormalCommute,
+} from "../anomaly/DemoRouteSeeder";
 import { routeAnomalyDetector } from "../anomaly/RouteAnomalyDetector";
-import { createMeshEnvelope } from "../mesh/MeshEnvelope";
-import { meshService } from "../mesh/MeshService";
 import { triggerRegistry } from "../triggers/TriggerRegistry";
 import { SafetyAlert } from "../types";
 import { SafeContactsScreen } from "./SafeContactsScreen";
@@ -19,7 +20,9 @@ type Props = {
 export function HiddenSafetyPanel({ onClose }: Props) {
   const [alert, setAlert] = useState<SafetyAlert | null>(null);
   const [countdown, setCountdown] = useState(false);
-  const [meshStatus, setMeshStatus] = useState("Mock mesh ready");
+  const [meshStatus, setMeshStatus] = useState(
+    "Offline mesh fallback runs only when the safety API is unreachable",
+  );
   const [routeStatus, setRouteStatus] = useState("Demo route seeded");
 
   useEffect(() => alertStateMachine.subscribe(setAlert), []);
@@ -27,10 +30,11 @@ export function HiddenSafetyPanel({ onClose }: Props) {
   const sendSOS = async () => {
     setCountdown(false);
     const nextAlert = await alertStateMachine.startSOS("hidden_panel");
-    const envelope = createMeshEnvelope(nextAlert, "ana-phone-demo");
-    await meshService.start();
-    await meshService.broadcast(envelope);
-    setMeshStatus("SOS envelope broadcast to nearby relay devices");
+    setMeshStatus(
+      nextAlert.sourceTransport === "backend"
+        ? "SOS accepted by backend; delivery status is tracked by provider attempts"
+        : "SOS stored locally; offline mesh/SMS/audio fallbacks were attempted",
+    );
   };
 
   const simulateRoute = async (deviate: boolean) => {
@@ -46,7 +50,9 @@ export function HiddenSafetyPanel({ onClose }: Props) {
         <View className="flex-row items-center justify-between">
           <View>
             <Text className="text-xl font-bold text-slate-950">Walk tools</Text>
-            <Text className="text-sm text-slate-600">Private demo controls</Text>
+            <Text className="text-sm text-slate-600">
+              Private demo controls
+            </Text>
           </View>
           <Pressable
             accessibilityRole="button"
@@ -59,7 +65,10 @@ export function HiddenSafetyPanel({ onClose }: Props) {
         </View>
 
         {countdown ? (
-          <SOSCountdown onCancel={() => setCountdown(false)} onConfirm={sendSOS} />
+          <SOSCountdown
+            onCancel={() => setCountdown(false)}
+            onConfirm={sendSOS}
+          />
         ) : (
           <Pressable
             accessibilityRole="button"
@@ -78,7 +87,9 @@ export function HiddenSafetyPanel({ onClose }: Props) {
             className="min-h-11 justify-center rounded-md bg-emerald-700 px-4"
             onPress={() => simulateRoute(false)}
           >
-            <Text className="font-semibold text-white">Simulate normal commute</Text>
+            <Text className="font-semibold text-white">
+              Simulate normal commute
+            </Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -86,7 +97,9 @@ export function HiddenSafetyPanel({ onClose }: Props) {
             className="min-h-11 justify-center rounded-md bg-amber-600 px-4"
             onPress={() => simulateRoute(true)}
           >
-            <Text className="font-semibold text-white">Simulate deviation warning</Text>
+            <Text className="font-semibold text-white">
+              Simulate deviation warning
+            </Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -94,7 +107,9 @@ export function HiddenSafetyPanel({ onClose }: Props) {
             className="min-h-11 justify-center rounded-md bg-slate-900 px-4"
             onPress={() => triggerRegistry.trigger("apple_watch")}
           >
-            <Text className="font-semibold text-white">Watch simulator SOS</Text>
+            <Text className="font-semibold text-white">
+              Watch simulator SOS
+            </Text>
           </Pressable>
         </View>
 

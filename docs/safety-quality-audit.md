@@ -2,15 +2,16 @@
 
 Date: 2026-06-20
 
-This audit re-checked the 13 original feature specs against source code and runtime behavior. The previous pass contained checklist-level shortcuts: process-memory server state, in-browser fake backend, fake LiveKit tokens, fake delivery success, loose trigger simulators, and shape-only mesh/audio implementations. This pass replaced those with real validation, durable safety state, honest provider adapters, strict token/audio gating, testable trigger state machines, and browser verification against the backend.
+This audit re-checked the 13 original feature specs against source code and runtime behavior. The previous pass contained checklist-level shortcuts: process-memory server state, in-browser fake backend, fake LiveKit tokens, fake delivery success, loose trigger simulators, and shape-only mesh/audio implementations. This pass replaced those with real validation, durable safety state, honest provider adapters, strict token/audio gating, testable trigger state machines, explicit unavailable states for native/provider gaps, and browser verification against the backend.
 
 ## Validation Summary
 
-- `yarn type-check` passed.
-- `yarn lint` passed.
-- `yarn test` passed, including production build and 8 skeptical safety tests.
+- Server, web, and mobile type-checks passed via local workspace `tsc` binaries.
+- Server ESLint, web Next lint, and mobile Expo lint passed via local workspace binaries.
+- Server build plus `node --test tests/*.test.mjs` passed with 12 skeptical safety tests.
 - `git diff --check` passed.
 - Playwright verified the dashboard against the real safety backend at 1440, 1024, 768, and 375 px with no console/page errors and no horizontal overflow.
+- `./.ralph/ralph.sh --tool codex --dry-run` passed.
 - Concrete production blockers and exit criteria are tracked in [safety-production-blockers.md](./safety-production-blockers.md).
 
 ## 1. Sparse Location Sharing
@@ -87,10 +88,10 @@ This audit re-checked the 13 original feature specs against source code and runt
 
 ## 10. Offline SMS And Mesh
 
-- Current: Offline SOS coordinator saves local alert, broadcasts mesh envelope, attempts SMS fallback, and starts audio fallback. Mesh envelopes include protocol version, origin user, kind, priority, expiry, hop limit/count, payload, and relay path. Server validates, dedupes, and fans out mesh-ingested alerts.
-- Removed shortcuts: legacy mesh shape and unconditional ingest.
-- Changes: TTL/dedupe/hop validation, SMS fallback with honest unavailable/composer/direct statuses.
-- Evidence/tests: mesh dedupe test; browser mesh relay flow hits real backend and shows mesh.
+- Current: Offline SOS coordinator saves local alert, broadcasts mesh envelope when a transport is available, attempts SMS fallback, and starts audio fallback. Mesh envelopes include protocol version, origin user, kind, priority, expiry, hop limit/count, payload, and relay path. Server validates, dedupes, and fans out mesh-ingested alerts.
+- Removed shortcuts: legacy mesh shape, unconditional ingest, default mock mesh transport, hidden-panel direct mesh broadcast after backend SOS, and stub transport capability.
+- Changes: TTL/dedupe/hop validation, SMS fallback with honest unavailable/composer/direct statuses, default unavailable mesh transport, opt-in mock mesh via `EXPO_PUBLIC_SAFETY_MESH_TRANSPORT=mock`, and backend-accepted alerts are normalized to `sourceTransport: "backend"`.
+- Evidence/tests: mesh dedupe test; backend-source controller test; transport capability source guards; browser mesh relay flow hits real backend and shows mesh.
 - Remaining risk: Expo SMS package and Android direct SMS native module are not installed in this repo.
 
 ## 11. Alert Delivery Channels

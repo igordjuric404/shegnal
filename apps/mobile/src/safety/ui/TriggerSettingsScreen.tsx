@@ -17,7 +17,9 @@ export function TriggerSettingsScreen() {
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
         <View>
-          <Text className="font-semibold text-slate-900">Discreet triggers</Text>
+          <Text className="font-semibold text-slate-900">
+            Discreet triggers
+          </Text>
           <Text className="text-xs text-slate-500">
             Tap pattern, volume, voice, shortcut, and watch simulator.
           </Text>
@@ -31,7 +33,9 @@ export function TriggerSettingsScreen() {
           }`}
           onPress={toggleArmed}
         >
-          <Text className="font-semibold text-white">{armed ? "Armed" : "Arm"}</Text>
+          <Text className="font-semibold text-white">
+            {armed ? "Armed" : "Arm"}
+          </Text>
         </Pressable>
       </View>
       <TriggerDebugOverlay />

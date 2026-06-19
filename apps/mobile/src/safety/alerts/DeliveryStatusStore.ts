@@ -3,7 +3,12 @@ import { DeliveryAttempt, DeliveryChannel, DeliveryStatus } from "../types";
 export class DeliveryStatusStore {
   private attempts = new Map<DeliveryChannel, DeliveryAttempt>();
 
-  set(channel: DeliveryChannel, status: DeliveryStatus, detail: string, alertId = "local") {
+  set(
+    channel: DeliveryChannel,
+    status: DeliveryStatus,
+    detail: string,
+    alertId = "local",
+  ) {
     const now = new Date().toISOString();
     this.attempts.set(channel, {
       id: `${channel}-${now}`,

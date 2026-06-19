@@ -22,7 +22,15 @@ export function getTimeBucket(date: Date): string {
   const hour = date.getHours();
   const weekday = day >= 1 && day <= 5 ? "weekday" : "weekend";
   const part =
-    hour < 6 ? "night" : hour < 10 ? "morning" : hour < 16 ? "day" : hour < 21 ? "evening" : "night";
+    hour < 6
+      ? "night"
+      : hour < 10
+        ? "morning"
+        : hour < 16
+          ? "day"
+          : hour < 21
+            ? "evening"
+            : "night";
   return `${weekday}_${part}`;
 }
 
@@ -37,7 +45,9 @@ export function minDistanceToKnownRoutes(
   const routePoints = routeLines.flatMap((line) =>
     line.coordinates.map(([lon, lat]) => ({ lat, lon })),
   );
-  return Math.min(...routePoints.map((routePoint) => distanceMeters(point, routePoint)));
+  return Math.min(
+    ...routePoints.map((routePoint) => distanceMeters(point, routePoint)),
+  );
 }
 
 export function scoreLocationAgainstProfile(
@@ -50,7 +60,9 @@ export function scoreLocationAgainstProfile(
   const unusualTime = !knownBuckets.includes(
     getTimeBucket(new Date(point.createdAt)),
   );
-  const poorAccuracy = Boolean(point.accuracyMeters && point.accuracyMeters > 200);
+  const poorAccuracy = Boolean(
+    point.accuracyMeters && point.accuracyMeters > 200,
+  );
 
   let score = 0;
   if (!knownCell) score += 0.35;

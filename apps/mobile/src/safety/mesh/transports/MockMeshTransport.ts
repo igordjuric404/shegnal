@@ -5,7 +5,7 @@ type Listener = (envelope: MeshEnvelope) => void;
 
 export class MockMeshTransport implements MeshTransport {
   name = "mock_mesh";
-  capability: MeshTransport["capability"] = "available";
+  capability: MeshTransport["capability"] = "demo";
   private listeners = new Set<Listener>();
 
   async start(onEnvelope: Listener) {

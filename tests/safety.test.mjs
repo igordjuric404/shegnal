@@ -23,6 +23,9 @@ const {
   demoRouteProfile,
   getTimeBucket,
 } = await import("../apps/server/dist/modules/safety/services/AnomalyService.js");
+const { SafetyController } = await import(
+  "../apps/server/dist/modules/safety/controllers/safety.controller.js"
+);
 const { DeliveryGateway } = await import(
   "../apps/server/dist/modules/safety/services/DeliveryGateway.js"
 );
@@ -150,6 +153,48 @@ test("delivery gateway does not fake external channel success when credentials a
   assert.equal(events.some((item) => item.event === "alert:delivery-updated"), true);
 });
 
+test("server accepted direct alerts are backend-sourced, not left as local", async () => {
+  await safetyStore.resetForTests();
+  const events = [];
+  const io = {
+    emit(event, payload) {
+      events.push({ event, payload });
+    },
+  };
+  const controller = new SafetyController(
+    io,
+    new DeliveryGateway(io),
+    new AnomalyService(),
+    new LiveKitTokenService(),
+  );
+  const response = {
+    statusCode: null,
+    payload: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.payload = payload;
+      return this;
+    },
+  };
+  let nextError = null;
+
+  await controller.createAlert(
+    { body: sosAlert({ id: "alert-backend-source", sourceTransport: "local" }) },
+    response,
+    (error) => {
+      nextError = error;
+    },
+  );
+
+  assert.equal(nextError, null);
+  assert.equal(response.statusCode, 201);
+  assert.equal(response.payload.alert.sourceTransport, "backend");
+  assert.equal(safetyStore.findAlert("alert-backend-source").sourceTransport, "backend");
+});
+
 test("LiveKit token service refuses fake tokens without credentials", async () => {
   await safetyStore.resetForTests();
   const service = new LiveKitTokenService();
@@ -233,6 +278,27 @@ test("mobile mesh does not default to mock transport outside explicit demo mode"
   assert.equal(source.includes("constructor(private transport: MeshTransport = new MockMeshTransport())"), false);
   assert.equal(source.includes('EXPO_PUBLIC_SAFETY_MESH_TRANSPORT === "mock"'), true);
   assert.equal(source.includes("new UnavailableMeshTransport()"), true);
+});
+
+test("mobile mesh transports do not expose stub capability as working behavior", () => {
+  const transportInterface = readFileSync(
+    path.resolve("apps/mobile/src/safety/mesh/transports/MeshTransport.ts"),
+    "utf8",
+  );
+  const bridgefySource = readFileSync(
+    path.resolve("apps/mobile/src/safety/mesh/transports/BridgefyTransport.ts"),
+    "utf8",
+  );
+  const hiddenPanel = readFileSync(
+    path.resolve("apps/mobile/src/safety/ui/HiddenSafetyPanel.tsx"),
+    "utf8",
+  );
+
+  assert.equal(transportInterface.includes('"stub"'), false);
+  assert.equal(bridgefySource.includes('"stub"'), false);
+  assert.equal(bridgefySource.includes("BRIDGEFY_TRANSPORT_UNAVAILABLE"), true);
+  assert.equal(hiddenPanel.includes("Mock mesh ready"), false);
+  assert.equal(hiddenPanel.includes("meshService.broadcast"), false);
 });
 
 test("production blocker matrix covers all 13 feature specs with exit evidence", () => {

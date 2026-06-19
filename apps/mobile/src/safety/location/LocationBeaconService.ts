@@ -43,9 +43,11 @@ export class LocationBeaconService {
 
     await this.captureAndSend(mode === "sos_active" ? "sos" : "periodic");
     this.timer = setInterval(() => {
-      this.captureAndSend(mode === "sos_active" ? "sos" : "periodic").catch(() => {
-        this.consecutiveFailures += 1;
-      });
+      this.captureAndSend(mode === "sos_active" ? "sos" : "periodic").catch(
+        () => {
+          this.consecutiveFailures += 1;
+        },
+      );
     }, intervalMs);
   }
 
@@ -85,13 +87,19 @@ export class LocationBeaconService {
         });
       }
 
-      if (!isValidCoordinate(location.coords.latitude, location.coords.longitude)) {
-        throw new Error("Invalid coordinates returned by platform location provider");
+      if (
+        !isValidCoordinate(location.coords.latitude, location.coords.longitude)
+      ) {
+        throw new Error(
+          "Invalid coordinates returned by platform location provider",
+        );
       }
 
       const ageMs = Date.now() - location.timestamp;
       if (ageMs > 10 * 60_000) {
-        throw new Error("Platform returned a stale location older than 10 minutes");
+        throw new Error(
+          "Platform returned a stale location older than 10 minutes",
+        );
       }
 
       const point: SafetyLocationPoint = {

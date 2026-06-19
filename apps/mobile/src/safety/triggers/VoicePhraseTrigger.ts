@@ -25,7 +25,9 @@ export interface VoicePhraseAdapter {
 class UnsupportedVoicePhraseAdapter implements VoicePhraseAdapter {
   start(): Promise<void> {
     return Promise.reject(
-      new Error("PICOVOICE_UNAVAILABLE: install Picovoice React Native packages and configure access key"),
+      new Error(
+        "PICOVOICE_UNAVAILABLE: install Picovoice React Native packages and configure access key",
+      ),
     );
   }
 
@@ -51,7 +53,11 @@ export class VoicePhraseTrigger {
   ) {}
 
   async start(config: Partial<VoicePhraseConfig> = {}) {
-    this.config = { ...this.config, ...config, enabled: config.enabled ?? true };
+    this.config = {
+      ...this.config,
+      ...config,
+      enabled: config.enabled ?? true,
+    };
     if (!this.config.enabled) {
       this.status = "disabled";
       return;

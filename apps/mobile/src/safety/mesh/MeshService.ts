@@ -10,7 +10,9 @@ import { UnavailableMeshTransport } from "./transports/UnavailableMeshTransport"
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class MeshService {
-  constructor(private transport: MeshTransport = createDefaultMeshTransport()) {}
+  constructor(
+    private transport: MeshTransport = createDefaultMeshTransport(),
+  ) {}
 
   async start() {
     await this.transport.start((envelope) => {

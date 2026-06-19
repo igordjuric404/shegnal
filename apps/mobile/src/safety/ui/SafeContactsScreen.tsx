@@ -12,7 +12,15 @@ export const demoContacts: SafeContact[] = [
     email: "mila@example.com",
     telegramChatId: "demo-chat",
     whatsapp: "whatsapp:+38160111222",
-    channels: ["socket", "push", "sms", "telegram", "whatsapp", "voice_call", "email"],
+    channels: [
+      "socket",
+      "push",
+      "sms",
+      "telegram",
+      "whatsapp",
+      "voice_call",
+      "email",
+    ],
     permissions: {
       canReceiveWarnings: true,
       canReceiveSOS: true,
@@ -26,7 +34,10 @@ export function SafeContactsScreen() {
   return (
     <View className="gap-2">
       {demoContacts.map((contact) => (
-        <View key={contact.id} className="rounded-md border border-slate-200 bg-white p-3">
+        <View
+          key={contact.id}
+          className="rounded-md border border-slate-200 bg-white p-3"
+        >
           <Text className="font-semibold text-slate-900">{contact.name}</Text>
           <Text className="text-sm text-slate-600">{contact.phone}</Text>
           <Text className="text-xs text-slate-500">

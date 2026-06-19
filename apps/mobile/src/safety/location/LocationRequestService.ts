@@ -8,7 +8,12 @@ export class LocationRequestService {
   private unsubscribeSocket: (() => void) | null = null;
 
   subscribeToSocketRequests(socket: Socket) {
-    const listener = ({ requestId }: { requestId: string; expiresAt?: string }) => {
+    const listener = ({
+      requestId,
+    }: {
+      requestId: string;
+      expiresAt?: string;
+    }) => {
       this.handleRequest(requestId).catch((error) => {
         console.error("Failed to fulfill location request", error);
       });

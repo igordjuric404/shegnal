@@ -30,6 +30,9 @@ export function createMeshEnvelope(
   };
 }
 
-export function isMeshEnvelopeExpired(envelope: MeshEnvelope, now = Date.now()) {
+export function isMeshEnvelopeExpired(
+  envelope: MeshEnvelope,
+  now = Date.now(),
+) {
   return new Date(envelope.expiresAt).getTime() <= now;
 }

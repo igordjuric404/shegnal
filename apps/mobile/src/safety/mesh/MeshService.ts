@@ -1,0 +1,47 @@
+import { AlertApi } from "../alerts/AlertApi";
+import { eventOutbox } from "../db/eventOutbox";
+import { meshStore } from "../db/meshStore";
+import { MeshEnvelope } from "../types";
+import { MockMeshTransport } from "./transports/MockMeshTransport";
+import { MeshTransport } from "./transports/MeshTransport";
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export class MeshService {
+  constructor(private transport: MeshTransport = new MockMeshTransport()) {}
+
+  async start() {
+    await this.transport.start((envelope) => {
+      this.handleEnvelope(envelope).catch((error) => {
+        console.error("Mesh envelope handling failed", error);
+      });
+    });
+  }
+
+  async broadcast(envelope: MeshEnvelope) {
+    meshStore.save(envelope);
+    eventOutbox.add({ kind: "mesh", payload: envelope });
+    await this.transport.broadcast(envelope);
+  }
+
+  async handleEnvelope(envelope: MeshEnvelope) {
+    if (meshStore.hasSeen(envelope.id)) return;
+    meshStore.save(envelope);
+
+    try {
+      await AlertApi.ingestMesh(envelope);
+    } catch {
+      eventOutbox.add({ kind: "mesh", payload: envelope });
+    }
+
+    if (envelope.hopCount < envelope.hopLimit) {
+      await sleep(500 + Math.random() * 1500);
+      await this.transport.broadcast({
+        ...envelope,
+        hopCount: envelope.hopCount + 1,
+      });
+    }
+  }
+}
+
+export const meshService = new MeshService();

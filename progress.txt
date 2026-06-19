@@ -1,0 +1,26 @@
+# Ralph Progress Log
+Started: 2026-06-19
+---
+
+## Codebase Patterns
+- Ralph state is kept in root-level `prd.json` and `progress.txt`; `.ralph/ralph.sh` resolves those files from the parent project when run from `.ralph`.
+- Locatr is a Yarn v1 workspace with `apps/mobile`, `apps/web`, and `apps/server`; root checks are `yarn type-check`, `yarn lint`, and `yarn build` where dependencies are installed.
+- Safety work should extend existing Socket.IO location plumbing instead of replacing it: mobile already emits `location_update`, server broadcasts `location_updated`, and dashboard sockets join with `isDashboard`.
+---
+
+## 2026-06-19 23:58 - US-001
+- Imported the Locatr monorepo baseline into `apps/mobile`, `apps/web`, and `apps/server`.
+- Installed Ralph under `.ralph`, adapted `.ralph/ralph.sh` for `--tool codex`, root-level `prd.json`/`progress.txt`, and `--dry-run`.
+- Created the full SheSafe Ralph backlog with dependency-ordered stories and acceptance criteria covering all 13 feature specs.
+- Implemented the first broad prototype pass for safety modules while setting up the repo: mobile safety state, sparse location service, anomaly scoring, hidden panel, trigger registry, mesh relay abstractions, audio fallback, server safety routes, dashboard cockpit, and Watch target placeholders.
+- Validation:
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+  - `git diff --check` passed.
+  - `yarn type-check` could not run because `tsc` is unavailable before dependency install.
+  - `yarn install --non-interactive --ignore-scripts` and `npm install --ignore-scripts` both hung before creating `node_modules`; offline Yarn confirmed cache is incomplete for `react-native-0.79.4`.
+- Files changed:
+  - `.ralph/ralph.sh`, `prd.json`, `progress.txt`, Locatr baseline files, safety modules under `apps/mobile/src/safety`, `apps/server/src/modules/safety`, `apps/web/features/safety`, `apps/web/lib/safety`, and `targets/watch`.
+- **Learnings for future iterations:**
+  - Dependency installation is the current blocker for full lint/typecheck/browser validation; retry with stable network or pre-populated Yarn cache.
+  - The initial safety implementation is demo-oriented and keeps external channels/LiveKit/native mesh behind adapter boundaries when credentials or native targets are unavailable.
+---

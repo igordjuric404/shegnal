@@ -1,0 +1,193 @@
+{
+  "project": "SheSafe",
+  "branchName": "ralph/safety-hackathon",
+  "description": "Hackathon safety app built on Locatr: sparse walk companion tracking, safe-contact dashboard, anomaly warnings, discreet SOS triggers, offline mesh/SMS delivery, multi-channel fanout, and one-way audio after SOS.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Import Locatr baseline and Ralph workflow",
+      "description": "As a developer, I need the Locatr monorepo and Ralph state files installed so safety features can be implemented iteratively and resumed from repository state.",
+      "acceptanceCriteria": [
+        "Locatr mobile, web, and server apps are present under apps/",
+        "Ralph exists under .ralph and supports Codex execution without Claude Code",
+        "Root prd.json and progress.txt exist and contain resumable story state",
+        "Ralph dry-run validates prd.json and progress.txt",
+        "Typecheck passes or known baseline blockers are recorded"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Locatr imported, Ralph installed under .ralph, Codex dry-run supported, root prd/progress state created. Full typecheck is blocked until dependencies install; Yarn/npm installs hung before creating node_modules."
+    },
+    {
+      "id": "US-002",
+      "title": "Add shared safety domain foundation",
+      "description": "As a developer, I need shared safety types, state machines, demo fixtures, and local persistence abstractions so all safety features use one consistent model.",
+      "acceptanceCriteria": [
+        "Mobile safety module exports location, alert, trigger, mesh, anomaly, audio, and delivery types",
+        "Alert state machine supports warning, sos_active, resolved, and delivery status updates",
+        "Local event outbox stores location points, alerts, mesh envelopes, and queued audio chunks",
+        "Demo data includes a normal route, deviation point, contacts, and delivery channels",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Implement sparse location sharing and fresh location requests",
+      "description": "As a walker and safe contact, I want sparse location beacons plus an explicit fresh-location request so tracking is battery conscious but still responsive.",
+      "acceptanceCriteria": [
+        "LocationBeaconService supports demo_fast, sparse_normal, battery_saver, sos_active, stationary, and mesh_only modes",
+        "Demo mode sends foreground beacons every 15 seconds while the UI labels the mode as sparse 5-minute mode",
+        "Every point is saved locally before upload and failed uploads stay in the outbox",
+        "Server accepts POST /safety/location and stores GeoJSON point metadata",
+        "Server accepts POST /safety/location/request and emits location:request/request_current_location over Socket.IO",
+        "Mobile LocationRequestService handles socket requests and posts a fresh_request point",
+        "Dashboard can show last-known location and timestamp when the phone is offline",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Implement route anomaly warning flow",
+      "description": "As a safe contact, I want unusual route deviations to produce warnings rather than SOS alerts so normal route changes are not over-escalated.",
+      "acceptanceCriteria": [
+        "Route trainer creates a profile with frequent grid cells, route corridor, time buckets, and anchors",
+        "Anomaly scoring uses known cell, route distance thresholds, and unusual time signals",
+        "Warning triggers only after score >= 0.75 for two consecutive sparse pings",
+        "DemoRouteSeeder exposes simulate normal commute and simulate deviation actions",
+        "Server exposes anomaly evaluation endpoint and emits warning events",
+        "Dashboard shows warning, not distress, with green corridor and red deviation point",
+        "Safe contact receives non-SOS notification status",
+        "Typecheck passes",
+        "Tests pass",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Build disguised walk companion and hidden safety panel",
+      "description": "As a user, I want the visible app to look like a normal walk companion while still allowing reliable hidden safety access.",
+      "acceptanceCriteria": [
+        "Home screen shows Today's Walk, map preview, compass heading, distance, weather, route notes, and sparse location mode",
+        "Tap app title 7 times opens a PIN modal or long press compass needle for 3 seconds opens the hidden panel",
+        "HiddenSafetyPanel includes safe contacts, triggers, test warning, test SOS, demo route, mesh status, and audio stream status",
+        "SOS can be triggered from the hidden panel",
+        "App looks ordinary at first glance with no overt safety branding on the default screen",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Implement discreet trigger registry",
+      "description": "As a user, I want multiple discreet SOS triggers so I can activate an alert without opening an obvious panic screen.",
+      "acceptanceCriteria": [
+        "TriggerRegistry arms, disarms, records, and reports trigger health",
+        "TapPatternTrigger records custom intervals and matches full sequences with tolerance",
+        "VolumeButtonTrigger triggers SOS after three quick volume changes and resets volume to midpoint when available",
+        "VoicePhraseTrigger supports offline-ready phrase detection abstraction and demo phrase simulation",
+        "ShortcutDeepLinkTrigger handles safewalk://sos?action=action_button and pending native trigger polling",
+        "WatchTrigger handles Apple Watch messages and includes a Watch simulator fallback",
+        "Trigger debug overlay shows detected taps, volume presses, voice armed, shortcut, and watch simulator activity",
+        "Dashboard alert reason displays tap_pattern, volume_pattern, voice_phrase, action_button, or apple_watch",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Implement offline SMS and mesh relay",
+      "description": "As a user, I want SOS to keep propagating when internet is unavailable via local save, SMS fallback, and nearby-device mesh relay.",
+      "acceptanceCriteria": [
+        "Offline SOS saves alert locally before any network attempt",
+        "Backend failure broadcasts a signed mesh envelope with hop count and hop limit",
+        "MeshService dedupes envelopes and relays with bounded randomized delay",
+        "MockMeshTransport supports demo relay between devices",
+        "Bridgefy, Nearby Connections Android, and Multipeer iOS transports exist as adapter stubs with clear capability status",
+        "Android direct SMS native module interface and fallback SMS composer path are represented",
+        "Server accepts /safety/mesh/ingest and creates or updates sourceTransport=mesh alerts",
+        "Dashboard shows Delivered via mesh relay",
+        "Typecheck passes",
+        "Tests pass",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Implement multi-channel alert delivery",
+      "description": "As a safe contact, I want warnings and SOS alerts sent through multiple delivery channels with visible success/failure status.",
+      "acceptanceCriteria": [
+        "Server DeliveryGateway defines socket, push, SMS, Telegram, WhatsApp, voice_call, and email channels",
+        "Warnings use socket, push, telegram, and sms channels",
+        "SOS uses socket, push, sms, telegram, whatsapp, voice_call, and email channels",
+        "Failures are captured as delivery attempts and do not block other channels",
+        "Message format includes reason, map link, accuracy, battery, audio dashboard link, alert ID, and acknowledge link",
+        "Dashboard shows delivery matrix with channel waterfall and statuses",
+        "Only safe-contact delivery channels are included",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Implement one-way SOS audio stream and silent-call-safe flow",
+      "description": "As a safe contact, I want to listen to one-way audio after victim-side SOS only, without remote microphone activation.",
+      "acceptanceCriteria": [
+        "AudioStreamService starts automatically after AlertStateMachine starts SOS",
+        "Server exposes publisher-token and subscriber-token endpoints for alert LiveKit rooms",
+        "Publisher token can publish but cannot subscribe; subscriber token can subscribe but cannot publish",
+        "Resolve SOS stops the stream",
+        "If LiveKit fails or network is offline, mobile records queued encrypted 15-second evidence chunk metadata",
+        "Dashboard AudioListener shows connecting, listening live, ended, and queued evidence states",
+        "Safe contact cannot remotely activate the microphone",
+        "Safe contact cannot speak back by default",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Build safe-contact dashboard demo cockpit",
+      "description": "As a safe contact and hackathon judge, I want a single dashboard that demonstrates location, requests, warnings, SOS, mesh, delivery, triggers, and audio states end to end.",
+      "acceptanceCriteria": [
+        "Dashboard first screen is the usable safe-contact cockpit, not a marketing landing page",
+        "Live map displays last-known point, route corridor, and deviation point",
+        "Request Fresh Location button calls the backend and updates status",
+        "Alert timeline distinguishes warning and SOS states",
+        "Delivery matrix shows socket, push, SMS, Telegram, WhatsApp, voice, email, and mesh rows",
+        "Audio panel renders Live Audio states and queued evidence chunks",
+        "Demo controls can simulate normal commute, route deviation, offline SOS, mesh relay, and each trigger reason",
+        "Responsive layout works at 375px, 768px, 1024px, and 1440px without overlap",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

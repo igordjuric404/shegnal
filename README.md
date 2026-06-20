@@ -142,8 +142,8 @@ Create a `.env` file in the root directory of each application:
 ```env
 # Mobile
 EXPO_NO_METRO_WORKSPACE_ROOT=true
-EXPO_PUBLIC_API_BASE_URL="http://localhost:8000/api/v1"
-EXPO_PUBLIC_SOCKET_BASE_URL="http://localhost:8000"
+EXPO_PUBLIC_API_BASE_URL="http://localhost:5002/api/v1"
+EXPO_PUBLIC_SOCKET_BASE_URL="http://localhost:5002"
 EXPO_PUBLIC_WEB_APP_URL="http://localhost:3000"
 MAPBOX_READ_DOWNLOAD_TOKEN=""
 EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN=""
@@ -176,6 +176,29 @@ NEXT_PUBLIC_GA_ID=""
 NEXT_PUBLIC_GTM_ID=""
 NEXT_PUBLIC_C15T_URL=""
 
+```
+
+### Local iOS Development
+
+Install Xcode from the App Store, then point command-line tools at the full app:
+
+```bash
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+sudo xcodebuild -runFirstLaunch
+```
+
+The mobile project expects CocoaPods on PATH. On Apple Silicon with Homebrew:
+
+```bash
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+pod --version
+```
+
+Run the API and mobile app:
+
+```bash
+cd apps/server && npm run dev
+cd apps/mobile && EXPO_PUBLIC_API_BASE_URL=http://localhost:5002/api/v1 npm run ios
 ```
 ---
 

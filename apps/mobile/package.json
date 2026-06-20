@@ -32,22 +32,22 @@
     "axios": "^1.10.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "expo": "~53.0.13",
-    "expo-application": "~6.1.4",
-    "expo-constants": "~17.1.6",
+    "expo": "~53.0.27",
+    "expo-application": "~6.1.5",
+    "expo-constants": "~17.1.8",
     "expo-crypto": "~14.1.5",
-    "expo-dev-client": "~5.2.2",
+    "expo-dev-client": "~5.2.4",
     "expo-device": "~7.1.4",
-    "expo-font": "~13.3.1",
-    "expo-linking": "~7.1.5",
-    "expo-location": "~18.1.5",
-    "expo-navigation-bar": "~4.2.6",
+    "expo-font": "~13.3.2",
+    "expo-linking": "~7.1.7",
+    "expo-location": "~18.1.6",
+    "expo-navigation-bar": "~4.2.8",
     "expo-network": "~7.1.5",
-    "expo-router": "~5.1.1",
-    "expo-secure-store": "~14.2.3",
-    "expo-splash-screen": "~0.30.9",
+    "expo-router": "~5.1.11",
+    "expo-secure-store": "~14.2.4",
+    "expo-splash-screen": "~0.30.10",
     "expo-status-bar": "~2.2.3",
-    "expo-system-ui": "~5.0.9",
+    "expo-system-ui": "~5.0.11",
     "input-otp-native": "^0.5.0",
     "lucide-react-native": "^0.525.0",
     "moti": "^0.30.0",
@@ -55,7 +55,7 @@
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-hook-form": "^7.59.0",
-    "react-native": "0.79.4",
+    "react-native": "0.79.6",
     "react-native-device-info": "^14.0.4",
     "react-native-gesture-handler": "~2.24.0",
     "react-native-reanimated": "~3.17.4",
@@ -87,6 +87,9 @@
   "expo": {
     "doctor": {
       "reactNativeDirectoryCheck": {
+        "exclude": [
+          "clsx"
+        ],
         "listUnknownPackages": false
       }
     }

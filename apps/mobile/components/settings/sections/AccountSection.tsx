@@ -120,7 +120,7 @@ const AccountSection = () => {
               <H4>Account</H4>
             </CardTitle>
             <CardDescription className="flex-wrap">
-              <Muted>Manage your account settings.</Muted>
+              <Muted>Session, device access, and dashboard handoff</Muted>
             </CardDescription>
           </View>
           <MaterialCommunityIcons
@@ -131,7 +131,7 @@ const AccountSection = () => {
         </View>
       </CardHeader>
       <CardContent>
-        <View className="flex gap-6">
+        <View className="gap-3">
           <SettingItem
             title="Logout"
             description="Securely logout from your current session"
@@ -144,6 +144,7 @@ const AccountSection = () => {
             description="Permanently delete this device from your account"
             iconName="trash-outline"
             iconColor="color-destructive"
+            iconBgColor="bg-destructive/10"
             separator
             onPress={handleDeleteDevice}
           />

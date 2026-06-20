@@ -7,6 +7,7 @@ import {
   Platform,
   ScrollView,
   ToastAndroid,
+  Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,7 +15,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { editDeviceMutationFunction } from "~/api/device.api";
 import EditDeviceInfoForm from "~/components/settings/EditDeviceInfoForm";
 import { Button } from "~/components/ui/button";
-import { H3 } from "~/components/ui/typography";
 import { useDevice } from "~/hooks/use-device";
 import {
   DeviceInfoFormData,
@@ -50,30 +50,39 @@ const EditDeviceInfoScreen = () => {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={10}
+        className="flex-1"
       >
         <ScrollView
-          className="px-3"
-          contentContainerClassName="grow pb-4"
+          className="px-5"
+          contentContainerClassName="grow pb-8 pt-4"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex flex-row items-center pt-4 pb-6 gap-2">
+          <View className="flex-row items-center gap-3 pb-8">
             <Button
               variant="ghost"
               size="icon"
-              className="flex items-center justify-center"
+              accessibilityLabel="Back to settings"
+              className="flex items-center justify-center border border-border bg-card"
               onPress={() => router.back()}
             >
               <Ionicons name="arrow-back" size={24} className="color-primary" />
             </Button>
-            <H3>Edit Device Info</H3>
+            <View className="flex-1">
+              <Text className="font-poppins-extrabold text-3xl text-foreground">
+                Device details
+              </Text>
+              <Text className="mt-1 font-poppins text-sm text-muted-foreground">
+                Name and icon shown to trusted contacts
+              </Text>
+            </View>
           </View>
 
-          <View className="flex-1 gap-8">
+          <View className="flex-1 rounded-lg border border-border bg-card p-4 shadow-sm shadow-primary/10">
             <EditDeviceInfoForm
               isLoading={isLoading || isEditing}
               initialValues={{

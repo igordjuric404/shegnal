@@ -10,7 +10,7 @@ const Card = React.forwardRef<ViewRef, ViewProps>(
     <View
       ref={ref}
       className={cn(
-        "rounded-lg border border-border bg-card shadow-sm shadow-foreground/10",
+        "rounded-none border border-border bg-card shadow-sm shadow-primary/10",
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ const CardTitle = React.forwardRef<TextRef, TextProps>(
       aria-level={3}
       ref={ref}
       className={cn(
-        "text-2xl text-card-foreground font-poppins-semibold leading-none tracking-tight",
+        "text-2xl text-card-foreground font-poppins-semibold leading-none",
         className,
       )}
       {...props}

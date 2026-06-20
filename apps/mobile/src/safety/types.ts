@@ -59,8 +59,7 @@ export type DeliveryChannel =
   | "whatsapp"
   | "voice_call"
   | "email"
-  | "mesh"
-  | "mock_police";
+  | "mesh";
 
 export type DeliveryStatus =
   | "queued"

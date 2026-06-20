@@ -68,13 +68,13 @@ export const EmailVerificationDialog = ({
 
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="p-4 gap-8 min-w-[90%]">
+      <AlertDialogContent className="w-[90%]">
         <AlertDialogHeader>
           <AlertDialogTitle>
             <H4>Email Verification Is Required</H4>
           </AlertDialogTitle>
           <AlertDialogDescription>
-            <View className="flex flex-col gap-4">
+            <View className="gap-4 rounded-lg bg-background p-4">
               <Text>
                 We have sent a verification email to{" "}
                 <Text className="font-poppins-bold">{email}</Text>
@@ -82,7 +82,7 @@ export const EmailVerificationDialog = ({
 
               <Text>
                 Please check your inbox and click the link to verify your
-                account. If you don’t see the email in your inbox, check your{" "}
+                account. If you do not see the email in your inbox, check your{" "}
                 <Text className="font-poppins-bold">spam folder</Text>.
               </Text>
             </View>
@@ -99,11 +99,8 @@ export const EmailVerificationDialog = ({
             disabled={isLoading || disabled}
           >
             {isLoading ? (
-              <View className="flex flex-row items-center">
-                <ActivityIndicator
-                  size="small"
-                  className="mr-2 color-muted-foreground"
-                />
+              <View className="flex-row items-center gap-2">
+                <ActivityIndicator size="small" color="#FFFFFF" />
                 <Text>Sending...</Text>
               </View>
             ) : disabled ? (

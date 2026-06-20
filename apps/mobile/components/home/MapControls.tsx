@@ -10,16 +10,18 @@ interface MapControlsProps {
 }
 
 const MapControls = ({ onRecenter, onCompass }: MapControlsProps) => (
-  <View className="absolute top-4 right-5 gap-3 z-10">
+  <View className="absolute right-5 top-4 z-10 gap-3">
     <Button
-      className="flex items-center justify-center w-12 h-12 bg-background"
+      accessibilityLabel="Recenter map on current location"
+      className="flex h-12 w-12 items-center justify-center border border-primary bg-card shadow-sm shadow-primary/10"
       size="icon"
       onPress={onRecenter}
     >
       <Ionicons name="locate-outline" size={24} className="color-primary" />
     </Button>
     <Button
-      className="flex items-center justify-center w-12 h-12 bg-background"
+      accessibilityLabel="Reset map compass"
+      className="flex h-12 w-12 items-center justify-center border border-primary bg-card shadow-sm shadow-primary/10"
       size="icon"
       onPress={onCompass}
     >

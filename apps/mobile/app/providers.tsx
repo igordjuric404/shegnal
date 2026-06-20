@@ -11,6 +11,7 @@ import { DialogRenderer } from "~/components/dialogs/DialogRenderer";
 import { AuthProvider } from "~/context/auth-context";
 import { DialogProvider } from "~/context/dialog-context";
 import { useAppStore } from "~/stores/app-store";
+import { SafetyDeepLinkHandler } from "~/src/safety/triggers/SafetyDeepLinkHandler";
 
 import LoadingScreen from "./loading";
 
@@ -42,6 +43,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <GestureHandlerRootView style={styles.gestureHandler}>
           <DialogProvider>
             <DialogRenderer />
+            <SafetyDeepLinkHandler />
             {children}
             {isLoading && <LoadingScreen />}
           </DialogProvider>

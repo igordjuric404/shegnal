@@ -6,6 +6,7 @@ import {
 } from "../common/utils/catch-error";
 import { config } from "../configs/app.config";
 import UserModel from "../database/models/user.model";
+import { localAuthStore, shouldUseLocalAuthStore } from "./localAuthStore";
 
 const getImageKit = () => {
   if (
@@ -25,6 +26,10 @@ const getImageKit = () => {
 
 export class UserService {
   public async findUserById(userId: string) {
+    if (shouldUseLocalAuthStore()) {
+      return localAuthStore.findUserById(userId);
+    }
+
     const user = await UserModel.findById(userId, { password: 0 });
     return user ?? null;
   }

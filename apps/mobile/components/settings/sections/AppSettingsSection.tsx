@@ -65,7 +65,7 @@ const AppSettingsSection = () => {
             </CardTitle>
             <CardDescription className="flex-wrap">
               <Muted>
-                Customize your Locatr experience to suit your preferences
+                Tune SheSafe notifications, theme, and trusted device details
               </Muted>
             </CardDescription>
           </View>
@@ -77,7 +77,7 @@ const AppSettingsSection = () => {
         </View>
       </CardHeader>
       <CardContent>
-        <View className="flex gap-4">
+        <View className="gap-3">
           <SettingItem
             title="Edit Device Info"
             description="Manage your device name and icon"
@@ -85,10 +85,10 @@ const AppSettingsSection = () => {
             onPress={() => router.navigate("/edit-device-info")}
           />
 
-          <View className="flex-row justify-between items-center">
+          <View className="min-h-14 flex-row items-center justify-between rounded-lg bg-background p-3">
             <View className="flex-1">
-              <P className="font-poppins-medium">Push Notifications</P>
-              <Small className="text-muted-foreground font-poppins">
+              <P className="font-poppins-semibold">Push Notifications</P>
+              <Small className="font-poppins text-muted-foreground">
                 Stay informed with timely updates and important alerts.
               </Small>
             </View>
@@ -100,10 +100,10 @@ const AppSettingsSection = () => {
             />
           </View>
 
-          <View className="flex-row justify-between items-center">
+          <View className="min-h-14 flex-row items-center justify-between rounded-lg bg-background p-3">
             <View className="flex-1">
-              <P className="font-poppins-medium">Theme</P>
-              <Small className="text-muted-foreground font-poppins">
+              <P className="font-poppins-semibold">Theme</P>
+              <Small className="font-poppins text-muted-foreground">
                 Adjust interface theme for visual comfort
               </Small>
             </View>

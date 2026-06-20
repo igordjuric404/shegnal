@@ -22,9 +22,7 @@ const SecuritySection = () => {
               <H4>Security</H4>
             </CardTitle>
             <CardDescription className="flex-wrap">
-              <Muted>
-                Manage your security settings to protect your account
-              </Muted>
+              <Muted>Account protection and alert-access controls</Muted>
             </CardDescription>
           </View>
           <MaterialCommunityIcons
@@ -35,7 +33,7 @@ const SecuritySection = () => {
         </View>
       </CardHeader>
       <CardContent>
-        <View className="flex gap-6">
+        <View className="gap-3">
           <SettingItem
             title="Edit on Dashboard"
             description="Manage your security preferences via our web dashboard"

@@ -284,8 +284,24 @@ export class AnomalyService {
 
   score(
     point: SafetyLocationPoint,
-    profile = safetyStore.routeProfile ?? demoRouteProfile,
+    profile: RouteProfile | null = safetyStore.routeProfile,
   ): AnomalyScore {
+    if (!profile) {
+      return {
+        score: 0,
+        distanceFromCorridorMeters: 0,
+        knownCell: false,
+        unusualTime: false,
+        poorAccuracy: false,
+        consecutiveHighScoreCount: 0,
+        threshold: this.threshold,
+        reason: "No route profile trained.",
+        explanationParts: [
+          "No route profile has been trained from location history.",
+        ],
+      };
+    }
+
     if (profile.sampleCount < profile.minSamplesRequired) {
       return {
         score: 0,

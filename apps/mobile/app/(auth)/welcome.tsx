@@ -1,26 +1,23 @@
-import { Ionicons } from "@expo/vector-icons";
+import {
+  LockKeyhole,
+  MapPinned,
+  Radio,
+  ShieldCheck,
+} from "lucide-react-native";
 import { Link, useRouter } from "expo-router";
 import { MotiView } from "moti";
 import React from "react";
-import { BackHandler, Linking, ScrollView, View } from "react-native";
+import { BackHandler, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import LogoDark from "~/assets/logo-black.svg";
 import Logo from "~/assets/logo.svg";
 import AppExitAlert from "~/components/AppExitAlert";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
-import { FlipWords } from "~/components/ui/flip-words";
-import { Text } from "~/components/ui/text";
-import { H1, H3, P } from "~/components/ui/typography";
-import { useDialog } from "~/context/dialog-context";
 import { useColorScheme } from "~/hooks/use-color-scheme";
-
-const words = ["securely", "privately", "reliably"];
 
 const WelcomeScreen = () => {
   const { isDarkColorScheme } = useColorScheme();
-  const { openDialog } = useDialog();
   const router = useRouter();
 
   const handleExit = React.useCallback(() => {
@@ -28,21 +25,42 @@ const WelcomeScreen = () => {
   }, []);
 
   return (
-    <SafeAreaView className="flex-1">
-      <ScrollView className="flex-1" contentContainerClassName="grow">
-        <View className="flex-1 justify-between items-center py-8">
+    <SafeAreaView className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="grow px-5 pb-8 pt-6"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="flex-1 justify-between">
           <MotiView
             from={{ opacity: 0, translateY: -20 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 800 }}
-            className="w-full items-center"
+            className="w-full"
           >
-            <View className="w-20 h-20 bg-primary rounded-2xl items-center justify-center">
-              {isDarkColorScheme ? (
-                <LogoDark width={40} height={40} />
-              ) : (
-                <Logo width={40} height={40} />
-              )}
+            <View className="flex-row items-start justify-between">
+              <View className="flex-row items-center gap-3">
+                <View className="h-12 w-12 items-center justify-center rounded-full border border-primary bg-primary">
+                  {isDarkColorScheme ? (
+                    <LogoDark width={28} height={28} />
+                  ) : (
+                    <Logo width={28} height={28} />
+                  )}
+                </View>
+                <View>
+                  <Text className="font-poppins-semibold text-lg text-foreground">
+                    SheSafe
+                  </Text>
+                  <Text className="font-poppins text-xs text-muted-foreground">
+                    Night watch edition
+                  </Text>
+                </View>
+              </View>
+              <View className="rounded-full border border-accent bg-accent px-3 py-2">
+                <Text className="font-poppins-semibold text-xs text-accent-foreground">
+                  Quiet mode
+                </Text>
+              </View>
             </View>
           </MotiView>
 
@@ -50,103 +68,124 @@ const WelcomeScreen = () => {
             from={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "timing", duration: 800, delay: 300 }}
-            className="flex items-center px-6"
+            className="mt-12"
           >
-            <H1 className="text-center mb-2">Welcome to Locatr</H1>
-            <View className="mb-8 items-center">
-              <H3 className="text-center">Stay connected with your family,</H3>
-              <FlipWords
-                words={words}
-                textClassName="text-2xl text-center text-foreground font-poppins-semibold tracking-tight leading-tight"
-              />
+            <View className="overflow-hidden rounded-lg border border-primary bg-[#211523] p-4 shadow-lg shadow-primary/10">
+              <View className="h-60 overflow-hidden">
+                <View className="absolute -right-8 -top-10 h-48 w-48 rounded-full border border-secondary/50" />
+                <View className="absolute right-12 top-10 h-28 w-28 rounded-full border border-accent/60" />
+                <View className="absolute left-8 top-24 h-px w-52 rotate-[-18deg] bg-accent/70" />
+                <View className="absolute left-16 top-16 h-px w-40 rotate-[22deg] bg-secondary/70" />
+                <View className="absolute left-8 top-20 h-4 w-4 rounded-full bg-primary" />
+                <View className="absolute right-24 top-14 h-3 w-3 rounded-full bg-secondary" />
+                <View className="absolute bottom-20 right-16 h-5 w-5 rounded-full border-2 border-background bg-accent" />
+                <View className="absolute bottom-6 left-6 right-6 rounded-lg border border-background/20 bg-[#2B1A2F]/95 p-4">
+                  <Text className="font-poppins text-[10px] uppercase text-[#D7CCDC]">
+                    Private signal
+                  </Text>
+                  <View className="mt-2 flex-row items-center justify-between">
+                    <Text className="font-poppins-extrabold text-2xl text-[#F8F3EA]">
+                      Watch is live.
+                    </Text>
+                    <Radio size={22} color="#7DBDB5" />
+                  </View>
+                </View>
+              </View>
             </View>
 
-            <Card className="w-full max-w-sm p-6">
-              <P className="text-center mb-2">
-                Locatr helps you keep track of your devices and loved ones with
-                real-time location services.
-              </P>
+            <Text className="mt-8 font-poppins-extrabold text-[42px] leading-[46px] text-foreground">
+              A quiet signal for the walk home.
+            </Text>
+            <Text className="mt-4 border-l-4 border-primary pl-4 font-poppins text-base leading-6 text-muted-foreground">
+              Sparse location, discreet triggers, and trusted visibility without
+              turning safety into a dashboard.
+            </Text>
 
-              <P className="mb-6">Get started by selecting an option below.</P>
-              <MotiView
-                from={{ opacity: 0, translateY: 20 }}
-                animate={{ opacity: 1, translateY: 0 }}
-                transition={{ type: "timing", duration: 600, delay: 600 }}
-                className="gap-2"
+            <View className="mt-7 border-y border-border py-3">
+              {[
+                {
+                  label: "Sparse map signal",
+                  icon: MapPinned,
+                },
+                {
+                  label: "Discreet SOS paths",
+                  icon: ShieldCheck,
+                },
+                {
+                  label: "Trusted circle",
+                  icon: LockKeyhole,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <View
+                    key={item.label}
+                    className="min-h-11 flex-row items-center gap-3 border-b border-muted py-2 last:border-b-0"
+                  >
+                    <View className="h-9 w-9 items-center justify-center rounded-full border border-secondary bg-secondary">
+                      <Icon size={17} color="#211523" />
+                    </View>
+                    <Text className="flex-1 font-poppins-semibold text-sm text-foreground">
+                      {item.label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+
+            <MotiView
+              from={{ opacity: 0, translateY: 20 }}
+              animate={{ opacity: 1, translateY: 0 }}
+              transition={{ type: "timing", duration: 600, delay: 600 }}
+              className="mt-8 gap-3"
+            >
+              <Button
+                accessibilityLabel="Track this device"
+                className="min-h-14 flex-row gap-2"
+                onPress={() => router.navigate("/login")}
               >
-                <Button
-                  className="flex flex-row items-center justify-center gap-2"
-                  onPress={() => router.navigate("/login")}
-                >
-                  <Ionicons
-                    name="location"
-                    size={20}
-                    className="color-secondary"
-                  />
-                  <Text>Track This Device</Text>
-                </Button>
+                <MapPinned size={20} color="#FFFFFF" />
+                <Text className="font-poppins-semibold text-primary-foreground">
+                  Track this device
+                </Text>
+              </Button>
 
-                <Button
-                  className="flex flex-row items-center justify-center gap-2"
-                  onPress={() =>
-                    openDialog({
-                      type: "confirmation",
-                      props: {
-                        title: '"Manage My Account" Coming Soon',
-                        description: (
-                          <View className="flex flex-col gap-4">
-                            <P className="text-base text-muted-foreground">
-                              Manage My Account is not yet implemented. This
-                              feature will be available soon!
-                            </P>
-                            <P className="text-base text-muted-foreground">
-                              You can access this feature on our website.
-                            </P>
-                          </View>
-                        ),
-                        confirmText: "Go to website",
-                        onConfirmAction: () => {
-                          Linking.openURL(
-                            process.env.EXPO_PUBLIC_WEB_APP_URL as string,
-                          );
-                        },
-                      },
-                    })
-                  }
-                >
-                  <Ionicons
-                    name="person"
-                    size={20}
-                    className="color-secondary"
-                  />
-                  <Text>Manage My Account</Text>
-                </Button>
-              </MotiView>
-            </Card>
+              <Button
+                accessibilityLabel="Create a SheSafe account"
+                variant="outline"
+                className="min-h-14 flex-row gap-2"
+                onPress={() => router.navigate("/register")}
+              >
+                <ShieldCheck size={20} color="#9E3B5A" />
+                <Text className="font-poppins-semibold text-primary">
+                  Create account
+                </Text>
+              </Button>
+            </MotiView>
           </MotiView>
 
           <MotiView
             from={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ type: "timing", duration: 800, delay: 1000 }}
-            className="flex-row justify-center items-center"
+            className="mt-10 flex-row items-center justify-center"
           >
-            <P className="text-xs">
+            <Text className="text-center font-poppins text-xs leading-5 text-muted-foreground">
               By continuing, you agree to our{" "}
               <Link
                 href={`${process.env.EXPO_PUBLIC_WEB_APP_URL}/terms`}
-                className="underline"
+                className="font-poppins-semibold text-primary underline"
               >
                 Terms
               </Link>{" "}
               &{" "}
               <Link
                 href={`${process.env.EXPO_PUBLIC_WEB_APP_URL}/privacy`}
-                className="underline"
+                className="font-poppins-semibold text-primary underline"
               >
                 Privacy Policy
               </Link>
-            </P>
+            </Text>
           </MotiView>
         </View>
       </ScrollView>

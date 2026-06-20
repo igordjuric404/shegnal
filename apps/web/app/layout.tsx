@@ -8,6 +8,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import { RenderMounted } from '@/components/client-render';
 
+import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import { Providers } from './providers';
 

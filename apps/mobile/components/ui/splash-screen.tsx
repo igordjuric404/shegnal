@@ -94,7 +94,7 @@ export default function SplashScreen() {
           }
         }}
         className={cn(
-          "items-center justify-center",
+          "items-center justify-center rounded-lg border border-border bg-card shadow-lg shadow-primary/10",
           isSmallDevice ? "w-24 h-24" : "w-32 h-32",
         )}
       >

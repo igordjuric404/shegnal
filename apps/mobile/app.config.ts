@@ -7,7 +7,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   owner: "kadirmetin",
   slug: "locatr",
   version: "1.0.0",
-  scheme: "com.kadirmetin.locatr",
+  scheme: "safewalk",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
@@ -15,6 +15,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     supportsTablet: true,
     bundleIdentifier: "com.kadirmetin.locatr",
+    infoPlist: {
+      NSMicrophoneUsageDescription:
+        "Used to detect your configured safety phrase while a walk is active.",
+      NSMotionUsageDescription:
+        "Used to detect your configured safety tap pattern while a walk is active.",
+      NSBluetoothAlwaysUsageDescription:
+        "Used to relay emergency messages to nearby app users when internet is unavailable.",
+      NSLocalNetworkUsageDescription:
+        "Used for nearby emergency relay demo when internet is unavailable.",
+    },
     icon: {
       light: "./assets/ios-light.png",
       dark: "./assets/ios-dark.png",
@@ -27,6 +37,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: "#ffffff",
     },
     package: "com.kadirmetin.locatr",
+    permissions: [
+      "RECORD_AUDIO",
+      "SEND_SMS",
+      "BLUETOOTH",
+      "BLUETOOTH_SCAN",
+      "BLUETOOTH_CONNECT",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_COARSE_LOCATION",
+      "NEARBY_WIFI_DEVICES",
+    ],
     edgeToEdgeEnabled: true,
     softwareKeyboardLayoutMode: "pan",
   },

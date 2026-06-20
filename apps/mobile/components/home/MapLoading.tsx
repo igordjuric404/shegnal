@@ -5,9 +5,9 @@ import { Text } from "../ui/text";
 
 const MapLoading = () => {
   return (
-    <View className="h-1/4 w-2/3 bg-secondary rounded-lg justify-center items-center z-10 gap-4">
-      <ActivityIndicator size="large" className="color-muted-foreground" />
-      <Text className="text-foreground">Loading...</Text>
+    <View className="z-10 h-28 w-64 items-center justify-center gap-3 rounded-lg border border-border bg-card/95 shadow-md shadow-primary/10">
+      <ActivityIndicator size="large" className="color-primary" />
+      <Text className="text-foreground">Preparing live map</Text>
     </View>
   );
 };

@@ -34,15 +34,17 @@ export const SuccessDialog = ({
 }: SuccessDialogProps) => {
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="p-4 gap-8 w-[90%]">
+      <AlertDialogContent className="w-[90%]">
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <View className="flex flex-row gap-2">
-              <Ionicons
-                name="checkmark-circle-outline"
-                size={24}
-                className="color-green-500"
-              />
+            <View className="flex-row items-center gap-3">
+              <View className="h-11 w-11 items-center justify-center rounded-lg bg-secondary">
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={24}
+                  className="color-primary"
+                />
+              </View>
               <H4>{title}</H4>
             </View>
           </AlertDialogTitle>

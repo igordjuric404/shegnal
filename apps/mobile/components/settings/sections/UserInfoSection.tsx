@@ -3,46 +3,49 @@ import { Text, View } from "react-native";
 
 import { UserType } from "~/lib/types/user.type";
 
-import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
-import { Card, CardContent } from "../../ui/card";
-import { H4, Small } from "../../ui/typography";
-
 interface UserInfoSectionProps {
   user: UserType;
 }
 
 const UserInfoSection = ({ user }: UserInfoSectionProps) => {
   return (
-    <Card className="w-full">
-      <CardContent className="pt-6">
-        <View className="flex flex-row gap-4">
-          <Avatar alt="user avatar" className="h-28 w-28">
-            <AvatarImage source={{ uri: user?.avatar }} />
-            <AvatarFallback>
-              <Text className="text-4xl text-foreground font-poppins-semibold">
-                {user?.firstName[0] ?? "L"}
-              </Text>
-            </AvatarFallback>
-          </Avatar>
+    <View className="w-full overflow-hidden rounded-lg border border-primary bg-[#211523]">
+      <View className="absolute -right-12 -top-12 h-36 w-36 rounded-full border border-secondary/40" />
+      <View className="absolute right-8 top-8 h-24 w-24 rounded-full border border-accent/40" />
+      <View className="p-4">
+        <View className="flex-row items-start gap-4">
+          <View className="h-20 w-20 items-center justify-center rounded-full border border-secondary bg-secondary">
+            <Text className="font-poppins-extrabold text-4xl text-[#211523]">
+              {user?.firstName?.[0] ?? "S"}
+            </Text>
+          </View>
 
-          <View className="flex flex-col gap-4">
-            <H4>
-              {user?.firstName} {user?.lastName}
-            </H4>
-            <Small>{user?.email}</Small>
-            <Small className={`${user?.bio ? "" : "text-muted-foreground"}`}>
-              {user?.bio ? user.bio : "Nothing to share here yet."}
-            </Small>
-            <Small className="text-muted-foreground">
-              Joined at{" "}
-              {user?.createdAt
-                ? new Date(user.createdAt).toLocaleDateString()
-                : ""}
-            </Small>
+          <View className="flex-1">
+            <Text className="font-poppins text-[11px] uppercase text-[#D7CCDC]">
+              Watch keeper
+            </Text>
+            <Text className="mt-1 font-poppins-extrabold text-2xl leading-7 text-[#F8F3EA]">
+              {user?.firstName ?? "SheSafe"} {user?.lastName ?? "Member"}
+            </Text>
+            <Text className="mt-2 font-poppins text-xs leading-5 text-[#D7CCDC]">
+              {user?.email ?? "No email on this device"}
+            </Text>
           </View>
         </View>
-      </CardContent>
-    </Card>
+
+        <View className="mt-4 border-t border-background/20 pt-3">
+          <Text className="font-poppins-semibold text-sm leading-5 text-[#F8F3EA]">
+            {user?.bio ? user.bio : "Private watch profile, ready for demo."}
+          </Text>
+          <Text className="mt-2 font-poppins text-xs text-[#D7CCDC]">
+            Joined{" "}
+            {user?.createdAt
+              ? new Date(user.createdAt).toLocaleDateString()
+              : "locally"}
+          </Text>
+        </View>
+      </View>
+    </View>
   );
 };
 

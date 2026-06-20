@@ -1,119 +1,157 @@
-# SheSafe Safety Quality Audit
+# SheSafe Web Safety Quality Audit
 
 Date: 2026-06-20
 
-This audit re-checked the 13 original feature specs against source code and runtime behavior. The previous pass contained checklist-level shortcuts: process-memory server state, in-browser fake backend, fake LiveKit tokens, fake delivery success, loose trigger simulators, and shape-only mesh/audio implementations. This pass replaced those with real validation, durable safety state, honest provider adapters, strict token/audio gating, testable trigger state machines, explicit unavailable states for native/provider gaps, and browser verification against the backend.
+Scope: this pass audits the web safe-contact cockpit and the backend contracts it uses. Native mobile/watch/provider gaps are called out where the web app can only observe or request real behavior rather than produce it.
 
 ## Validation Summary
 
-- Server, web, and mobile type-checks passed via local workspace `tsc` binaries.
-- Server ESLint, web Next lint, and mobile Expo lint passed via local workspace binaries.
-- Server build plus `node --test tests/*.test.mjs` passed with 12 skeptical safety tests.
-- `git diff --check` passed.
-- Playwright verified the dashboard against the real safety backend at 1440, 1024, 768, and 375 px with no console/page errors and no horizontal overflow.
-- `./.ralph/ralph.sh --tool codex --dry-run` passed.
-- Concrete production blockers and exit criteria are tracked in [safety-production-blockers.md](./safety-production-blockers.md).
+- `npx --yes yarn@1.22.22 type-check` passed across mobile, server, and web.
+- `npx --yes yarn@1.22.22 lint` passed across mobile, server, and web.
+- `npx --yes yarn@1.22.22 test` passed, including workspace builds, Next production build, server build, and 16 skeptical safety tests.
+- Playwright loaded `http://127.0.0.1:3001` at 1440x1000 and 390x900 with no console errors, no page errors, no horizontal overflow, no fake demo controls, and an enabled real fresh-location request action.
+- Playwright clicked `Request Fresh Location`; the backend created a persisted `pending` socket request and the web UI displayed the created request.
+- Runtime CORS validation confirmed `Access-Control-Allow-Origin: http://127.0.0.1:3001` for the local dashboard origin.
 
 ## 1. Sparse Location Sharing
 
-- Current: Mobile captures real Expo Location points, validates permission/coordinates/staleness, stores to durable AsyncStorage outbox before upload, and posts to server. Server validates coordinates and stores durable local safety state when Mongo is unavailable.
-- Removed shortcuts: in-memory-only outbox, missing user/mode fields, meaningless mesh-only timer.
-- Changes: durable outbox, foreground-first permission helper, mode intervals with stopped/mesh-only no-op, server validation and durable local store.
-- Evidence/tests: type-check; browser backend state loads; safety tests cover no fake web backend.
-- Remaining risk: background location task and SQLite are not wired; current demo path is foreground Expo Location plus durable AsyncStorage.
+- Current: the web dashboard fetches `/safety/state`, listens to safety socket events, and displays latest backend location, timestamp, accuracy, source, and mode.
+- Shortcut found: the previous dashboard generated `normalPoint()` fallback coordinates for the demo user.
+- Defects/risks found: a safe contact could see fabricated coordinates even when the backend had no location.
+- Changes made: removed all browser-created location points; empty state now stays empty until the backend receives real mobile/server data.
+- Evidence: runtime `/safety/state` returned `latest: false`; Playwright showed the empty location state without fake coordinates.
+- Tests: source guard rejects `normalPoint`, `deviationPoint`, demo IDs, and browser demo sources.
+- Validation: root test, web build, lint, type-check, and Playwright smoke passed.
+- Remaining risk: real sparse updates still depend on the mobile app sending foreground/background location points.
 
 ## 2. Route Anomaly Detection
 
-- Current: Server and mobile score route deviations with route corridor distance, route cells, time buckets, accuracy suppression, two-consecutive-warning logic, demo route seeding, and route training from samples.
-- Removed shortcuts: pseudo vertex-only distance and incomplete score shape.
-- Changes: segment-distance scoring, poor-accuracy suppression, explainable score parts, deterministic time-bucket tests.
-- Evidence/tests: normal route no warning; two deviations warning; poor-accuracy near-route suppression.
-- Remaining risk: H3/Turf packages are not installed; this pass uses dependency-light corridor math.
+- Current: web renders trained backend route lines, anchors, location accuracy, and anomaly markers on real OpenStreetMap/Leaflet tiles.
+- Shortcut found: the web used a CSS-only fake route drawing, and the server silently fell back to `demoRouteProfile` when no route existed.
+- Defects/risks found: clean installs appeared to have a learned route and could score anomalies against demo data.
+- Changes made: added `SafetyMap`; removed CSS fake map; `/safety/state` no longer auto-seeds demo route data; anomaly scoring returns no warning when no profile is trained.
+- Evidence: `/safety/state` returned `routeProfile: null`; Playwright showed the honest no-route/no-location state.
+- Tests: added no-profile anomaly test and no-auto-seed state endpoint test.
+- Validation: all tests and web build passed.
+- Remaining risk: route training still needs enough real samples from mobile or an explicit training call.
 
 ## 3. Location Request
 
-- Current: Server creates persisted requests, authorizes safe contact, emits socket request, supports get/fulfill/fail/cancel/expire endpoints, and returns last-known location. Mobile dedupes request IDs, captures fresh point, uploads, fulfills, or fails request.
-- Removed shortcuts: blind request success and legacy fulfill-only flow.
-- Changes: full request lifecycle and failure reporting.
-- Evidence/tests: browser Request Fresh Location hits real API; server state persists requests.
-- Remaining risk: push fallback listener is still not provider-wired.
+- Current: web uses the real `/safety/location/request` endpoint with visible/editable monitored-user and safe-contact IDs populated from backend safe contacts.
+- Shortcut found: the previous API helper hardcoded `demo-user-ana` and `contact-mila`.
+- Defects/risks found: the request path could only work for hidden demo identities and CORS blocked the real browser request from `127.0.0.1:3001`.
+- Changes made: removed hardcoded IDs from web API helpers; fixed server CORS origin validation and local dev allowlist.
+- Evidence: Playwright clicked the button and backend state showed `locreq-*` with `status: pending` and `transport: socket`.
+- Tests: source guards verify no web hardcoded demo IDs; full browser smoke verifies the action is enabled and creates backend state.
+- Validation: CORS header check returned HTTP 200 with the correct origin.
+- Remaining risk: fulfillment requires a connected mobile client to receive the socket request and upload a fresh point.
 
 ## 4. Disguised Walk Companion
 
-- Current: Mobile default screen remains Walk Companion with hidden safety surface; web dashboard is safe-contact cockpit. Backend-driven demo controls no longer fake state.
-- Removed shortcuts: dashboard local fake state.
-- Changes: dashboard requires backend, shows backend unavailable if API is down, uses real API controls.
-- Evidence/tests: Playwright validates real dashboard flow and responsive layout.
-- Remaining risk: mobile visual verification requires a device/simulator outside this run.
+- Current: web is strictly the safe-contact cockpit; it observes backend alerts and contact permissions.
+- Shortcut found: the web included “Demo Controls” that simulated commute, deviation, SOS, and mesh.
+- Defects/risks found: the web could bypass mobile hidden/disguised UX entirely by manufacturing outcomes.
+- Changes made: removed all simulation controls and all browser-side alert/location/mesh generation.
+- Evidence: Playwright confirmed no demo/simulate/SOS controls render.
+- Tests: source guard rejects `Demo Controls`, `simulateSOS`, and `simulateMesh`.
+- Validation: lint/type/build/test/browser smoke passed.
+- Remaining risk: the disguised mobile UI must still be verified on device/simulator.
 
 ## 5. Smartwatch Trigger
 
-- Current: Watch trigger validates message schema, dedupes `watchMessageId`, supports SOS/check-in/start/cancel handlers, and simulator events use the same path.
-- Removed shortcuts: loose `type === SOS || reason === apple_watch` trigger acceptance.
-- Changes: strict schema and dedupe.
-- Evidence/tests: type-check; trigger code is deterministic and injectable.
-- Remaining risk: no iOS native project exists in this repo, so real WatchConnectivity cannot be built here; simulator fallback is explicit.
+- Current: web labels and displays backend alerts whose reason is `apple_watch` or `watch_simulator`; it does not simulate them.
+- Shortcut found: the previous dashboard had a button to create an Apple Watch SOS alert in the browser.
+- Defects/risks found: the web could claim smartwatch trigger completion without a watch/mobile/backend event path.
+- Changes made: removed browser alert creation and retained reason-label rendering for real backend alerts.
+- Evidence: source search found no web `createAlert` helper or watch simulation controls.
+- Tests: web fake-control source guard.
+- Validation: full test suite passed.
+- Remaining risk: actual WatchConnectivity/native watch trigger remains outside web scope.
 
-## 6. Tap Pattern Trigger
+## 6. Tap-Pattern Trigger
 
-- Current: Tap trigger computes accelerometer magnitude, removes gravity approximation, detects peaks with min gap, scores intervals, requires full sequence, and applies cooldown.
-- Removed shortcuts: direct interval array match only.
-- Changes: real signal-processing core with injectable SOS callback.
-- Evidence/tests: type-check; implementation exposes synthetic sample path for unit tests.
-- Remaining risk: physical accelerometer tuning must be done on device.
+- Current: web displays real backend `tap_pattern` SOS alerts in the timeline and delivery matrix.
+- Shortcut found: the previous dashboard created tap-pattern SOS alerts locally.
+- Defects/risks found: trigger detection could be bypassed from the dashboard.
+- Changes made: removed local SOS creation; timeline now only renders alerts returned by `/safety/state`.
+- Evidence: no `demoAlert` or `SOS: tap_pattern` remains in web source or rendered UI.
+- Tests: web dashboard source guard.
+- Validation: Playwright smoke confirmed no fake trigger controls.
+- Remaining risk: physical accelerometer tuning is mobile-side.
 
 ## 7. Action Button / App Shortcut
 
-- Current: Deep-link trigger parses only valid `safewalk://...action=action_button` URLs, creates typed trigger events, dedupes IDs, and routes through supplied SOS handler.
-- Removed shortcuts: substring URL matching and null native polling claims.
-- Changes: strict parser, event schema, dedupe, status.
-- Evidence/tests: type-check.
-- Remaining risk: no iOS native project/App Intent target exists; deep-link fallback is the verified path.
+- Current: web maps `action_button` and `app_shortcut` reasons from backend alerts to readable timeline labels.
+- Shortcut found: the previous dashboard had a browser SOS button for this trigger.
+- Defects/risks found: shortcut/deep-link behavior could be marked complete without the app shortcut path firing.
+- Changes made: removed browser-triggered SOS creation; retained real alert display.
+- Evidence: web source contains no `createAlert` helper and no action-button simulation.
+- Tests: source guard.
+- Validation: full repo test passed.
+- Remaining risk: iOS Action Button/App Shortcut invocation must be verified on device.
 
 ## 8. Volume Button Trigger
 
-- Current: Trigger has config validation, direction/delta detection, press window, cooldown, status, and same path for real events and simulate-press fallback.
-- Removed shortcuts: simple count of timestamps.
-- Changes: event model and cooldown.
-- Evidence/tests: type-check.
-- Remaining risk: `react-native-volume-manager` is not installed; hardware listening needs native package integration.
+- Current: web renders `volume_pattern` backend alerts with status, source transport, audio status, and delivery attempts.
+- Shortcut found: the previous dashboard had a browser button for volume SOS.
+- Defects/risks found: hardware trigger behavior could be faked from the web UI.
+- Changes made: removed local SOS creation; web is now observer-only for this trigger.
+- Evidence: no `SOS: volume_pattern` rendered in Playwright smoke.
+- Tests: web fake-control source guard.
+- Validation: all checks passed.
+- Remaining risk: native volume-button listener package/device validation is mobile-side.
 
 ## 9. Voice Phrase Trigger
 
-- Current: Voice trigger has adapter boundary, status, cooldown, demo detection hook, and refuses to claim listening without Picovoice key/package.
-- Removed shortcuts: `spoken === phrase` as the main implementation.
-- Changes: honest unsupported/error status and adapter injection.
-- Evidence/tests: type-check.
-- Remaining risk: Picovoice packages/assets/key are not installed/configured, so real offline phrase detection remains provider setup work.
+- Current: web renders `voice_phrase` backend alerts when received.
+- Shortcut found: the previous dashboard generated voice SOS alerts locally.
+- Defects/risks found: offline phrase recognition could be bypassed from the web app.
+- Changes made: removed browser alert generation; retained honest timeline/delivery display.
+- Evidence: no voice simulation controls render.
+- Tests: source guard.
+- Validation: full test suite passed.
+- Remaining risk: phrase detector dependency/key/device validation is mobile-side.
 
 ## 10. Offline SMS And Mesh
 
-- Current: Offline SOS coordinator saves local alert, broadcasts mesh envelope when a transport is available, attempts SMS fallback, and starts audio fallback. Mesh envelopes include protocol version, origin user, kind, priority, expiry, hop limit/count, payload, and relay path. Server validates, dedupes, and fans out mesh-ingested alerts.
-- Removed shortcuts: legacy mesh shape, unconditional ingest, default mock mesh transport, hidden-panel direct mesh broadcast after backend SOS, and stub transport capability.
-- Changes: TTL/dedupe/hop validation, SMS fallback with honest unavailable/composer/direct statuses, default unavailable mesh transport, opt-in mock mesh via `EXPO_PUBLIC_SAFETY_MESH_TRANSPORT=mock`, and backend-accepted alerts are normalized to `sourceTransport: "backend"`.
-- Evidence/tests: mesh dedupe test; backend-source controller test; transport capability source guards; browser mesh relay flow hits real backend and shows mesh.
-- Remaining risk: Expo SMS package and Android direct SMS native module are not installed in this repo.
+- Current: web displays backend `meshEnvelopes` and alerts whose `sourceTransport` is `mesh`.
+- Shortcut found: the previous dashboard fabricated a mesh envelope with `dashboard-demo-relay`.
+- Defects/risks found: the web could claim offline relay delivery without mobile mesh transport or backend ingest.
+- Changes made: removed web `ingestMesh` helper and mesh simulation; mesh UI reads backend state only.
+- Evidence: source guard rejects `dashboard-demo-relay` and `ingestMesh`; runtime state showed zero mesh envelopes instead of fake success.
+- Tests: mesh dedupe test and web fake-source guards.
+- Validation: full test suite and browser smoke passed.
+- Remaining risk: real offline mesh delivery still needs a mobile mesh transport and devices.
 
 ## 11. Alert Delivery Channels
 
-- Current: Delivery gateway composes real messages and independently attempts Socket, Expo push, Twilio SMS, Telegram, Twilio WhatsApp, Twilio voice, and Resend email when configured. Missing credentials/contact methods are recorded as `skipped`; provider errors are `failed`.
-- Removed shortcuts: marking external channels as sent/queued without calling providers.
-- Changes: real HTTP provider adapters, delivery attempts with contact/status/error/provider IDs, socket delivery updates, acknowledgement endpoint.
-- Evidence/tests: no-credentials test asserts no external channel is marked sent; browser matrix shows skipped rows honestly.
-- Remaining risk: live external sends require real provider credentials and verified recipient setup.
+- Current: delivery matrix renders actual backend delivery attempts, provider status/message IDs, errors, and unattempted rows.
+- Shortcut found: previous browser-created alerts included client-made pending delivery attempts.
+- Defects/risks found: matrix could show fake pending fanout unrelated to the delivery gateway.
+- Changes made: removed client delivery-attempt creation; matrix derives from alert `deliveryAttempts` only.
+- Evidence: no active alert shows no fanout; delivery test confirms absent credentials never mark external channels as sent.
+- Tests: delivery gateway no-fake-success test and dashboard source guard.
+- Validation: root test passed.
+- Remaining risk: live external sends require Twilio, Telegram, WhatsApp, Resend, and push credentials/recipient setup.
 
 ## 12. One-Way Audio Stream
 
-- Current: Server generates real signed LiveKit JWTs when configured, with publisher/subscriber grants. Mobile audio service requires victim-side context, calls token endpoint, and only reports streaming if a LiveKit adapter succeeds. Recording fallback records failed/queued chunk metadata honestly through an adapter boundary.
-- Removed shortcuts: fake `demo.publisher`/`demo.subscriber` tokens and fake connected room.
-- Changes: HS256 LiveKit JWT generation, strict missing-credential error, audio start/end endpoints.
-- Evidence/tests: missing credentials rejected; token grants enforce publish/subscribe separation; browser audio panel shows waiting/unavailable truthfully.
-- Remaining risk: LiveKit RN SDK and recorder package are not installed, so live device microphone streaming requires dependency/native setup and credentials.
+- Current: web adds `livekit-client`, requests a real subscriber token from `/safety/livekit/alert/:alertId/subscriber-token`, connects to LiveKit only when the backend returns token and URL, and disables listen until victim audio status is `streaming`.
+- Shortcut found: previous web audio panel only changed text and never requested a token or connected.
+- Defects/risks found: safe contacts could not actually listen even when backend audio was active.
+- Changes made: implemented real subscriber token request, LiveKit room connection, remote audio track attachment, disconnect, and error display.
+- Evidence: source guard confirms `requestSubscriberToken` and `livekit-client` are used.
+- Tests: LiveKit missing-credentials rejection and one-way grant tests; web audio source guard.
+- Validation: type-check/build passed with the new dependency.
+- Remaining risk: live audio requires `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, and a victim publisher stream.
 
 ## 13. Silent Call Reverse Flow
 
-- Current: No remote mic start endpoint exists. Subscriber token requires active SOS, audio permission, and streaming status unless waiting-room demo is explicitly enabled. Mobile audio start requires `victim_sos` or `demo_sos` context. Dashboard wording says victim-started one-way audio and exposes no talk/unmute control.
-- Removed shortcuts: subscriber token available for any alert ID.
-- Changes: server-side gating, audio access logs, dashboard safety wording, mobile context guard.
-- Evidence/tests: subscriber token denied before audio starts; safe contact cannot get publisher grant.
-- Remaining risk: full live-listen demo still depends on Feature 12 provider/native setup.
+- Current: web cannot start victim audio, cannot request publisher tokens, and cannot speak back; it only requests a subscriber token when SOS audio is already streaming.
+- Shortcut found: earlier audit claims were not backed by a real web token/listen path.
+- Defects/risks found: wording alone was insufficient proof that reverse activation was impossible.
+- Changes made: audio component has no `audio-started` or publisher-token path; listen button gates on `sos_active`, `streaming`, safe-contact permission, alert ID, and contact ID.
+- Evidence: source guard verifies no victim audio start or publisher token strings exist in the web audio component.
+- Tests: subscriber is denied before audio starts; subscriber grant has `canPublish: false`.
+- Validation: full test suite passed.
+- Remaining risk: production should add audit-log display for listen attempts if safe contacts need visible access history.

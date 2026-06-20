@@ -56,6 +56,10 @@ function dashboardUrl(alert: SafetyAlert) {
   return `${baseUrl.replace(/\/$/, "")}/?alertId=${encodeURIComponent(alert.id)}`;
 }
 
+function acknowledgeUrl(alert: SafetyAlert) {
+  return `${dashboardUrl(alert)}&ack=1`;
+}
+
 export class AlertMessageComposer {
   composeText(alert: SafetyAlert) {
     const type = alert.severity === "sos" ? "SOS" : "WARNING";
@@ -68,7 +72,7 @@ export class AlertMessageComposer {
         ? ` Live audio may be available after SOS starts: ${dashboardUrl(alert)}.`
         : "";
 
-    return `${type} from ${alert.userDisplayName}. Reason: ${reasonLabel(alert.reason)}. Location: ${location}.${accuracy} Alert ID: ${alert.id}. Dashboard: ${dashboardUrl(alert)}.${audio}`.slice(
+    return `${type} from ${alert.userDisplayName}. Reason: ${reasonLabel(alert.reason)}. Location: ${location}.${accuracy} Alert ID: ${alert.id}. Dashboard: ${dashboardUrl(alert)}. Acknowledge: ${acknowledgeUrl(alert)}.${audio}`.slice(
       0,
       1_400,
     );

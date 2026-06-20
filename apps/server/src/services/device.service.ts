@@ -9,6 +9,7 @@ import DeviceModel from "../database/models/device.model";
 import LocationModel from "../database/models/location.model";
 import SessionModel from "../database/models/session.model";
 import UserModel from "../database/models/user.model";
+import { localAuthStore, shouldUseLocalAuthStore } from "./localAuthStore";
 
 export class DeviceService {
   public async addDevice({
@@ -22,6 +23,28 @@ export class DeviceService {
     devicePreferences: { pushNotification },
     userId,
   }: AddDeviceDto) {
+    if (shouldUseLocalAuthStore()) {
+      const { isNew, device } = await localAuthStore.addDevice({
+        userId,
+        deviceId,
+        deviceName,
+        deviceIcon,
+        deviceOS,
+        deviceManufacturer,
+        deviceModel,
+        isTracking,
+        devicePreferences: { pushNotification },
+      });
+
+      return {
+        isNew,
+        message: isNew
+          ? "Device successfully added"
+          : "This device is already registered",
+        device,
+      };
+    }
+
     const user = await UserModel.findById(userId);
     if (!user) throw new NotFoundException("User not found");
 
@@ -63,6 +86,19 @@ export class DeviceService {
   }
 
   public async getDevice(userId: string, deviceId: string) {
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.findUserById(userId);
+      if (!user) throw new NotFoundException(`User not found`);
+
+      const existingDevice = await localAuthStore.findDevice(userId, deviceId);
+      if (!existingDevice) throw new NotFoundException("Device not found");
+
+      return {
+        message: "Device retrieved successfully",
+        device: existingDevice,
+      };
+    }
+
     const user = await UserModel.findById(userId).lean();
     if (!user) throw new NotFoundException(`User not found`);
 
@@ -84,6 +120,25 @@ export class DeviceService {
     deviceId,
     userId,
   }: EditDeviceDto) {
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.findUserById(userId);
+      if (!user) throw new NotFoundException("User not found");
+
+      const existingDevice = await localAuthStore.updateDevice(
+        userId,
+        deviceId,
+        { deviceName, deviceIcon },
+      );
+      if (!existingDevice) {
+        throw new NotFoundException("Device not found");
+      }
+
+      return {
+        message: "Device updated successfully",
+        device: existingDevice,
+      };
+    }
+
     const user = await UserModel.findById(userId);
     if (!user) throw new NotFoundException("User not found");
 
@@ -104,6 +159,18 @@ export class DeviceService {
   }
 
   public async getAllDevices(userId: string) {
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.findUserById(userId);
+      if (!user) {
+        throw new NotFoundException(`User not found`);
+      }
+
+      return {
+        message: "Devices retrieved successfully",
+        devices: await localAuthStore.listDevicesForUser(userId),
+      };
+    }
+
     const user = await UserModel.findById(userId).lean();
     if (!user) {
       throw new NotFoundException(`User not found`);
@@ -118,6 +185,25 @@ export class DeviceService {
   }
 
   public async deleteDevice(userId: string, deviceId: string) {
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.findUserById(userId);
+      if (!user) {
+        throw new NotFoundException(`User not found`);
+      }
+
+      const existingDevice = await localAuthStore.deleteDevice(
+        userId,
+        deviceId,
+      );
+      if (!existingDevice) {
+        throw new NotFoundException("Device not found");
+      }
+
+      return {
+        message: "Device deleted successfully",
+      };
+    }
+
     const user = await UserModel.findById(userId);
     if (!user) {
       throw new NotFoundException(`User not found`);
@@ -159,6 +245,23 @@ export class DeviceService {
     userId: string,
     deviceId: string,
   ) {
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.findUserById(userId);
+      if (!user) {
+        throw new NotFoundException(`User not found`);
+      }
+
+      const existingDevice = await localAuthStore.toggleDevicePushPreference(
+        userId,
+        deviceId,
+      );
+      if (!existingDevice) throw new NotFoundException("Device not found");
+
+      return {
+        message: "Device notification preferences updated successfully",
+      };
+    }
+
     const user = await UserModel.findById(userId);
     if (!user) {
       throw new NotFoundException(`User not found`);

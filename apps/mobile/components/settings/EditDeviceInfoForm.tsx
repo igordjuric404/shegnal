@@ -65,7 +65,7 @@ const EditDeviceInfoForm = ({
   }, [initialValues, reset]);
 
   return (
-    <View className="gap-4">
+    <View className="gap-5">
       <View className="gap-2">
         <Controller
           control={control}
@@ -73,13 +73,13 @@ const EditDeviceInfoForm = ({
           render={({ field: { onChange, onBlur, value, ref } }) => (
             <View className="gap-2">
               <Label nativeID="deviceName">
-                <Small>Device Name</Small>
+                <Small className="font-poppins-semibold">Device name</Small>
               </Label>
               <Input
                 ref={ref}
-                className={`${errors.deviceName ? "border-2 border-red-500" : ""}`}
+                className={`${errors.deviceName ? "border-2 border-destructive" : ""}`}
                 aria-labelledby="deviceName"
-                placeholder="Enter device name"
+                placeholder="Ana's iPhone"
                 size="lg"
                 value={value}
                 onChangeText={onChange}
@@ -89,7 +89,9 @@ const EditDeviceInfoForm = ({
               />
 
               {errors.deviceName && (
-                <P className="text-red-500">{errors.deviceName.message}</P>
+                <P className="text-sm text-destructive">
+                  {errors.deviceName.message}
+                </P>
               )}
             </View>
           )}
@@ -98,21 +100,22 @@ const EditDeviceInfoForm = ({
 
       <View className="gap-2">
         <Label nativeID="deviceIcon">
-          <Small>Device Icon</Small>
+          <Small className="font-poppins-semibold">Device icon</Small>
         </Label>
         <Controller
           control={control}
           name="deviceIcon"
           render={({ field: { onChange } }) => (
             <View>
-              <View className="flex flex-row flex-wrap gap-2">
+              <View className="flex-row flex-wrap gap-2">
                 {ICONS.map((iconName) => (
                   <Button
                     key={iconName}
                     variant={selectedIcon === iconName ? "default" : "outline"}
                     size="icon"
-                    className={`flex items-center justify-center w-12 h-12 ${
-                      selectedIcon === iconName ? "bg-primary" : "bg-secondary"
+                    accessibilityLabel={`Select ${iconName} device icon`}
+                    className={`flex h-12 w-12 items-center justify-center ${
+                      selectedIcon === iconName ? "bg-primary" : "bg-card"
                     }`}
                     aria-labelledby="deviceIcon"
                     onPress={() => onChange(iconName)}
@@ -121,33 +124,35 @@ const EditDeviceInfoForm = ({
                     <Ionicons
                       name={iconName}
                       size={24}
-                      className={`${selectedIcon === iconName ? "color-secondary" : "color-primary"}`}
+                      className={`${selectedIcon === iconName ? "color-primary-foreground" : "color-primary"}`}
                     />
                   </Button>
                 ))}
               </View>
 
               {errors.deviceIcon && (
-                <P className="text-red-500">{errors.deviceIcon.message}</P>
+                <P className="text-sm text-destructive">
+                  {errors.deviceIcon.message}
+                </P>
               )}
             </View>
           )}
         />
       </View>
 
-      <View className="mt-4">
+      <View className="mt-2">
         <Button
           onPress={handleSubmit(onSubmit)}
           disabled={isLoading || !isDirty}
-          className="py-4"
+          className="min-h-14 py-4"
         >
           {isLoading ? (
-            <View className="flex flex-row items-center justify-center">
-              <ActivityIndicator size="small" className="color-primary mr-2" />
-              <Text className="text-secondary">Saving...</Text>
+            <View className="flex-row items-center justify-center gap-2">
+              <ActivityIndicator size="small" color="#FFFFFF" />
+              <Text>Saving...</Text>
             </View>
           ) : (
-            <Text className="text-secondary">Save</Text>
+            <Text>Save changes</Text>
           )}
         </Button>
       </View>

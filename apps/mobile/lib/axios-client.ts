@@ -3,7 +3,7 @@ import { router } from "expo-router";
 
 import { useAppStore } from "~/stores/app-store";
 
-import { setAccessToken } from "./getAccessToken";
+import { getAccessToken, setAccessToken } from "./getAccessToken";
 
 const options = {
   baseURL: process.env.EXPO_PUBLIC_API_BASE_URL,
@@ -16,6 +16,16 @@ const options = {
 
 const API = axios.create(options);
 export const APIRefresh = axios.create(options);
+
+API.interceptors.request.use(async (config) => {
+  const token = useAppStore.getState().accessToken || (await getAccessToken());
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
 
 APIRefresh.interceptors.response.use(
   async (response) => {

@@ -1,48 +1,69 @@
+import {
+  Mail,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react-native";
 import React from "react";
 import { Text, View } from "react-native";
 
-import { SafeContact } from "../types";
-
-export const demoContacts: SafeContact[] = [
-  {
-    id: "contact-mila",
-    userId: "demo-user-ana",
-    name: "Mila",
-    phone: "+38160111222",
-    email: "mila@example.com",
-    telegramChatId: "demo-chat",
-    whatsapp: "whatsapp:+38160111222",
-    channels: [
-      "socket",
-      "push",
-      "sms",
-      "telegram",
-      "whatsapp",
-      "voice_call",
-      "email",
-    ],
-    permissions: {
-      canReceiveWarnings: true,
-      canReceiveSOS: true,
-      canRequestLocation: true,
-      canAccessLiveAudioDuringSOS: true,
-    },
-  },
-];
+import { safeContacts } from "../config";
 
 export function SafeContactsScreen() {
   return (
-    <View className="gap-2">
-      {demoContacts.map((contact) => (
+    <View className="gap-3 rounded-lg border border-border bg-card p-4">
+      <View className="flex-row items-start justify-between border-b border-border pb-3">
+        <View>
+          <Text className="font-poppins text-xs uppercase text-muted-foreground">
+            Watch circle
+          </Text>
+          <Text className="font-poppins-extrabold text-xl text-foreground">
+            Trusted constellation
+          </Text>
+        </View>
+        <ShieldCheck size={20} color="#3F7B74" />
+      </View>
+
+      {safeContacts.map((contact) => (
         <View
           key={contact.id}
-          className="rounded-md border border-slate-200 bg-white p-3"
+          className="rounded-lg border border-muted bg-background p-3"
         >
-          <Text className="font-semibold text-slate-900">{contact.name}</Text>
-          <Text className="text-sm text-slate-600">{contact.phone}</Text>
-          <Text className="text-xs text-slate-500">
-            Channels: {contact.channels.join(", ")}
-          </Text>
+          <View className="flex-row items-center gap-3">
+            <View className="h-10 w-10 items-center justify-center rounded-full border border-secondary bg-secondary">
+              <UserRound size={19} color="#211523" />
+            </View>
+            <View className="flex-1">
+              <Text className="font-poppins-semibold text-base text-foreground">
+                {contact.name}
+              </Text>
+              <View className="mt-1 flex-row flex-wrap gap-2">
+                {contact.phone && (
+                  <View className="flex-row items-center gap-1 rounded-full border border-border bg-card px-2 py-1">
+                    <Phone size={12} color="#9E3B5A" />
+                    <Text className="font-poppins text-[11px] text-muted-foreground">
+                      SMS
+                    </Text>
+                  </View>
+                )}
+                {contact.email && (
+                  <View className="flex-row items-center gap-1 rounded-full border border-border bg-card px-2 py-1">
+                    <Mail size={12} color="#9E3B5A" />
+                    <Text className="font-poppins text-[11px] text-muted-foreground">
+                      Email
+                    </Text>
+                  </View>
+                )}
+                <View className="flex-row items-center gap-1 rounded-full border border-border bg-card px-2 py-1">
+                  <MessageCircle size={12} color="#3F7B74" />
+                  <Text className="font-poppins text-[11px] text-muted-foreground">
+                    {contact.channels.length} channels
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
         </View>
       ))}
     </View>

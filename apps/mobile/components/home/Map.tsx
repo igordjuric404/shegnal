@@ -1,4 +1,5 @@
 import Mapbox, { Camera, MapView } from "@rnmapbox/maps";
+import * as Location from "expo-location";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -7,12 +8,17 @@ import { useDevice } from "~/hooks/use-device";
 import { useLocationPermission } from "~/hooks/use-location-permission";
 
 import MapCamera from "./MapCamera";
+import MapBrandBadge from "./MapBrandBadge";
 import MapControls from "./MapControls";
 import MapLoading from "./MapLoading";
-import MapLocatrLogo from "./MapLocatrLogo";
 import MapUserLocation from "./MapUserLocation";
+import RealisticMapFallback from "./RealisticMapFallback";
 
-if (process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN) {
+const hasMapboxAccessToken = Boolean(
+  process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN,
+);
+
+if (hasMapboxAccessToken && process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN) {
   Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN);
 }
 
@@ -28,6 +34,9 @@ const Map = () => {
 
   const [isMapComponentLoaded, setIsMapComponentLoaded] = useState(false);
   const [userCoordinates, setUserCoordinates] = useState<
+    [number, number] | null
+  >(null);
+  const [fallbackCoordinates, setFallbackCoordinates] = useState<
     [number, number] | null
   >(null);
   const [isInitialAnimationComplete, setIsInitialAnimationComplete] =
@@ -49,6 +58,30 @@ const Map = () => {
     device.lastLocation.coordinates.length === 2
       ? device.lastLocation.coordinates
       : DEFAULT_COORDINATES;
+
+  useEffect(() => {
+    if (!hasLocationPermission || hasMapboxAccessToken) return;
+
+    let mounted = true;
+
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    })
+      .then((position) => {
+        if (!mounted) return;
+        setFallbackCoordinates([
+          position.coords.longitude,
+          position.coords.latitude,
+        ]);
+      })
+      .catch((error) => {
+        console.error("Failed to read current location:", error);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [hasLocationPermission]);
 
   useEffect(() => {
     if (
@@ -136,6 +169,16 @@ const Map = () => {
     return <MapLoading />;
   }
 
+  if (!hasMapboxAccessToken) {
+    return (
+      <RealisticMapFallback
+        centerCoordinate={fallbackCoordinates ?? validCoordinates}
+        onRecenter={handleRecenterMap}
+        onCompass={handleCompassPress}
+      />
+    );
+  }
+
   return (
     <View className="flex-1 items-center justify-center">
       <MapView
@@ -160,7 +203,7 @@ const Map = () => {
 
       {isInitialAnimationComplete && (
         <>
-          <MapLocatrLogo />
+          <MapBrandBadge />
           <MapControls
             onRecenter={handleRecenterMap}
             onCompass={handleCompassPress}

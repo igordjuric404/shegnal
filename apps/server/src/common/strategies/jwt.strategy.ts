@@ -18,7 +18,13 @@ interface JwtPayload {
 const options: StrategyOptionsWithRequest = {
   jwtFromRequest: ExtractJwt.fromExtractors([
     (req) => {
-      const accessToken = req.cookies.accessToken;
+      const accessToken = req.cookies?.accessToken;
+      const authHeader = req.headers.authorization;
+      const bearerToken = authHeader?.startsWith("Bearer ")
+        ? authHeader.slice("Bearer ".length).trim()
+        : undefined;
+
+      if (bearerToken) return bearerToken;
       if (!accessToken) {
         throw new UnauthorizedException(
           "Unauthorized access token",

@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import React from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,7 +13,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { registerMutationFunction } from "~/api/auth.api";
 import AuthForm from "~/components/auth/AuthForm";
-import SocialLogin from "~/components/auth/SocialLogin";
 import { H2, P, Small } from "~/components/ui/typography";
 import { useDialog } from "~/context/dialog-context";
 import { useErrorHandler } from "~/hooks/use-error-handler";
@@ -59,46 +57,32 @@ const RegisterScreen = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      openDialog({
-        type: "confirmation",
-        props: {
-          title: "Google Login Coming Soon",
-          description: (
-            <View className="flex flex-col gap-4">
-              <P className="text-base text-muted-foreground">
-                We&apos;re still working on integrating Google login. For now,
-                please sign in using your email and password.
-              </P>
-            </View>
-          ),
-          cancelText: "Okay, thanks!",
-        },
-      });
-    } catch (error) {
-      console.error(error);
-
-      Alert.alert("Error", (error as Error).message);
-    }
-  };
-
   return (
-    <SafeAreaView edges={["top"]} className="flex-1">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={10}
+        className="flex-1"
       >
         <ScrollView
-          className="px-3"
-          contentContainerClassName="grow"
+          className="px-5"
+          contentContainerClassName="grow pb-8 pt-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1">
-            <View className="flex pt-10 pb-10 gap-2">
-              <H2>Create an Account</H2>
-              <P>Enter your email to get started and create your account.</P>
+          <View className="flex-1 justify-center">
+            <View className="mb-8 gap-3">
+              <View className="self-start rounded-full border border-secondary bg-secondary px-3 py-2">
+                <Text className="font-poppins-semibold text-xs text-primary">
+                  First watch
+                </Text>
+              </View>
+              <H2 className="border-0 pb-0 text-[42px] leading-[46px]">
+                Begin with a trusted device.
+              </H2>
+              <P className="border-l-4 border-primary pl-4 font-poppins leading-6 text-muted-foreground">
+                Create the private identity behind the quiet watch.
+              </P>
             </View>
 
             <AuthForm
@@ -107,45 +91,44 @@ const RegisterScreen = () => {
               onSubmit={onSubmit}
             />
 
-            <View className="flex flex-row justify-center items-center my-4">
-              <View className="flex-1 h-px bg-foreground" />
-              <Text className="mx-4 text-foreground text-sm font-poppins">
-                Or continue with
+            <View className="my-6 rounded-lg border border-border bg-card p-4">
+              <Text className="font-poppins text-xs uppercase text-muted-foreground">
+                Verification signal
               </Text>
-              <View className="flex-1 h-px bg-foreground" />
+              <Text className="mt-1 font-poppins text-xs leading-5 text-muted-foreground">
+                New accounts receive an email confirmation before safety state
+                becomes available.
+              </Text>
             </View>
-
-            <SocialLogin
-              isLoading={false}
-              handleGoogleLogin={handleGoogleLogin}
-            />
 
             <View className="pt-8">
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Return to sign in"
                 onPress={() => {
                   router.back();
                 }}
               >
-                <Small className="text-center underline">
-                  Already have an account? Login
+                <Small className="text-center text-primary underline">
+                  Already have an account? Sign in
                 </Small>
               </Pressable>
             </View>
           </View>
 
-          <View className="flex flex-row pt-10 justify-center items-center">
-            <P className="text-xs">
+          <View className="flex-row items-center justify-center pt-10">
+            <P className="text-center text-xs leading-5 text-muted-foreground">
               By continuing, you agree to our{" "}
               <Link
                 href={`${process.env.EXPO_PUBLIC_WEB_APP_URL}/terms`}
-                className="underline"
+                className="font-poppins-semibold text-primary underline"
               >
                 Terms
               </Link>{" "}
               &{" "}
               <Link
                 href={`${process.env.EXPO_PUBLIC_WEB_APP_URL}/privacy`}
-                className="underline"
+                className="font-poppins-semibold text-primary underline"
               >
                 Privacy Policy
               </Link>

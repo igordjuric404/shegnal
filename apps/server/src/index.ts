@@ -25,9 +25,47 @@ import safetyRoutes from "./modules/safety/safety.routes";
 const BASE_PATH = config.BASE_PATH;
 const app = express();
 const server = createServer(app);
+
+const localAppOrigins = [
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://localhost:3001",
+  "http://127.0.0.1:3001",
+  "http://localhost:8081",
+  "http://127.0.0.1:8081",
+];
+
+function validOrigin(value: string) {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
+const configuredOrigins = config.APP_ORIGIN.split(",")
+  .map((origin) => validOrigin(origin.trim()))
+  .filter((origin): origin is string => Boolean(origin));
+const allowedOrigins = [
+  ...new Set([
+    ...configuredOrigins,
+    ...(config.NODE_ENV === "production" ? [] : localAppOrigins),
+  ]),
+];
+const corsOrigin = (
+  origin: string | undefined,
+  callback: (error: Error | null, allow?: boolean) => void,
+) => {
+  if (!origin || allowedOrigins.includes(origin)) {
+    callback(null, true);
+    return;
+  }
+  callback(new Error(`CORS origin not allowed: ${origin}`), false);
+};
+
 const io = new SocketIOServer(server, {
   cors: {
-    origin: config.APP_ORIGIN || "http://localhost:3000",
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -49,7 +87,7 @@ app.use(
 app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
-    origin: config.APP_ORIGIN,
+    origin: corsOrigin,
     credentials: true,
   }),
 );

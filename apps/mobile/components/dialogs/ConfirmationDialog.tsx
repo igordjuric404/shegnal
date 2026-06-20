@@ -48,7 +48,7 @@ export const ConfirmationDialog = ({
 
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="w-[90%] p-4 space-y-8">
+      <AlertDialogContent className="w-[90%]">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && (
@@ -68,11 +68,8 @@ export const ConfirmationDialog = ({
               className={isDestructive ? "bg-destructive" : undefined}
             >
               {loading ? (
-                <View className="flex-row items-center">
-                  <ActivityIndicator
-                    size="small"
-                    className="mr-2 color-muted-foreground"
-                  />
+                <View className="flex-row items-center gap-2">
+                  <ActivityIndicator size="small" color="#FFFFFF" />
                   <Text>{loadingText}</Text>
                 </View>
               ) : (

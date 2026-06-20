@@ -21,6 +21,7 @@ const SettingItem = ({
   title,
   description,
   iconName,
+  iconBgColor,
   iconColor = "color-primary",
   rightIconName = "chevron-forward",
   onPress,
@@ -30,16 +31,21 @@ const SettingItem = ({
   return (
     <>
       <TouchableOpacity
-        className={`w-full ${customClasses}`}
+        accessibilityRole="button"
+        className={`min-h-14 w-full rounded-lg border border-muted bg-background p-3 ${customClasses}`}
         activeOpacity={0.75}
         onPress={onPress}
       >
-        <View className="flex flex-row justify-between items-center">
+        <View className="flex-row items-center justify-between">
           <View className="flex-1 flex-row items-center gap-3">
-            <Ionicons name={iconName} size={24} className={iconColor} />
+            <View
+              className={`h-10 w-10 items-center justify-center rounded-full border border-secondary ${iconBgColor ?? "bg-secondary"}`}
+            >
+              <Ionicons name={iconName} size={21} className={iconColor} />
+            </View>
             <View className="flex flex-col justify-between flex-1 mr-4">
-              <P className="font-poppins-medium">{title}</P>
-              <Small className="text-muted-foreground font-poppins flex-wrap">
+              <P className="font-poppins-semibold">{title}</P>
+              <Small className="flex-wrap font-poppins text-muted-foreground">
                 {description}
               </Small>
             </View>

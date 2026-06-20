@@ -37,7 +37,7 @@ export function useColorScheme() {
 
   return useMemo(
     () => ({
-      colorScheme: colorScheme ?? "dark",
+      colorScheme: colorScheme ?? "light",
       isDarkColorScheme: colorScheme === "dark",
       setColorScheme,
       toggleColorScheme: customToggleColorScheme,

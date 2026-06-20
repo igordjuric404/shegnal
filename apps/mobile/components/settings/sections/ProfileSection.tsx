@@ -23,7 +23,7 @@ const ProfileSection = () => {
             </CardTitle>
             <CardDescription className="flex-wrap">
               <Muted>
-                Manage your account preferences and personal information
+                Personal details shared with trusted safety contacts
               </Muted>
             </CardDescription>
           </View>
@@ -35,7 +35,7 @@ const ProfileSection = () => {
         </View>
       </CardHeader>
       <CardContent>
-        <View className="flex gap-6">
+        <View className="gap-3">
           <SettingItem
             title="Edit on Dashboard"
             description="Update your profile via our web dashboard"

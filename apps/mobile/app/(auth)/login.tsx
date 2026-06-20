@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import React from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -13,7 +12,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { loginMutationFunction } from "~/api/auth.api";
 import AuthForm from "~/components/auth/AuthForm";
-import SocialLogin from "~/components/auth/SocialLogin";
 import { H2, P, Small } from "~/components/ui/typography";
 import { useAuthContext } from "~/context/auth-context";
 import { useDialog } from "~/context/dialog-context";
@@ -79,46 +77,32 @@ const LoginScreen = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      openDialog({
-        type: "confirmation",
-        props: {
-          title: "Google Login Coming Soon",
-          description: (
-            <View className="flex flex-col gap-4">
-              <P className="text-base text-muted-foreground">
-                We&apos;re still working on integrating Google login. For now,
-                please sign in using your email and password.
-              </P>
-            </View>
-          ),
-          cancelText: "Okay, thanks!",
-        },
-      });
-    } catch (error) {
-      console.error(error);
-
-      Alert.alert("Error", (error as Error).message);
-    }
-  };
-
   return (
-    <SafeAreaView edges={["top"]} className="flex-1">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={10}
+        className="flex-1"
       >
         <ScrollView
-          className="px-3"
-          contentContainerClassName="grow"
+          className="px-5"
+          contentContainerClassName="grow pb-8 pt-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1">
-            <View className="flex pt-10 pb-10 gap-2">
-              <H2>Login to Locatr</H2>
-              <P className="font-poppins">Your World, Mapped</P>
+          <View className="flex-1 justify-center">
+            <View className="mb-8 gap-3">
+              <View className="self-start rounded-full border border-secondary bg-secondary px-3 py-2">
+                <Text className="font-poppins-semibold text-xs text-primary">
+                  Return watch
+                </Text>
+              </View>
+              <H2 className="border-0 pb-0 text-[42px] leading-[46px]">
+                Sign in to the quiet signal.
+              </H2>
+              <P className="border-l-4 border-primary pl-4 font-poppins leading-6 text-muted-foreground">
+                Private device, trusted circle, active watch.
+              </P>
             </View>
 
             <AuthForm
@@ -127,23 +111,19 @@ const LoginScreen = () => {
               onSubmit={onSubmit}
             />
 
-            <View className="flex flex-row justify-center items-center my-4">
-              <View className="flex-1 h-px bg-foreground" />
-              <Text className="mx-4 text-foreground text-sm font-poppins">
-                Or continue with
+            <View className="my-6 rounded-lg border border-border bg-card p-4">
+              <Text className="font-poppins text-xs uppercase text-muted-foreground">
+                Session signal
               </Text>
-              <View className="flex-1 h-px bg-foreground" />
+              <Text className="mt-1 font-poppins text-xs leading-5 text-muted-foreground">
+                Protected session, trusted device, and private safety state.
+              </Text>
             </View>
-
-            <SocialLogin
-              isLoading={false}
-              handleGoogleLogin={handleGoogleLogin}
-            />
 
             <View className="pt-8">
               <Link href="/register">
-                <Small className="text-center underline">
-                  Don&#39;t have an account? Register
+                <Small className="text-center text-primary underline">
+                  Don&#39;t have an account? Create one
                 </Small>
               </Link>
             </View>

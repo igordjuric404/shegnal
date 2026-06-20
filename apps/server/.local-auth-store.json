@@ -1,0 +1,242 @@
+{
+  "users": [
+    {
+      "_id": "046f4d1f08e8b650c15b6c83",
+      "firstName": "Sim",
+      "lastName": "Runner",
+      "email": "mobile-sim-1781961637216@example.com",
+      "passwordHash": "$2b$10$OOgSio3a4eq3rtLmYbnb5.jl6C4dEqJEZmfDDBsZESHYUudg5b21S",
+      "isEmailVerified": true,
+      "devices": [
+        "fe3c7bb7b6b2bcffe067a23f"
+      ],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T13:20:37.242Z",
+      "updatedAt": "2026-06-20T13:20:37.416Z"
+    },
+    {
+      "_id": "1bb015a229663ded459d1ab6",
+      "firstName": "Mobile",
+      "lastName": "Runner",
+      "email": "mobile-e2e-1781961623319@example.com",
+      "passwordHash": "$2b$10$msGdZh44xb2ja7P4WEfJQ.0hGTKJECNHUDD8/kQMkRPl3LeYoCHXu",
+      "isEmailVerified": true,
+      "devices": [
+        "818500f7f1dc7a03bfd5badf"
+      ],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T13:20:23.359Z",
+      "updatedAt": "2026-06-20T13:20:23.590Z"
+    },
+    {
+      "_id": "5bf93ae933b77c6607e3ec7f",
+      "firstName": "Mobile",
+      "lastName": "Audit",
+      "email": "mobile-audit-1781959955244@example.com",
+      "passwordHash": "$2b$10$uUEEhgryUrRcJlUfoKnE0ues19n18I.2BVG.ye9W2Hb8eRVkuEoQu",
+      "isEmailVerified": true,
+      "devices": [],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T12:52:35.273Z",
+      "updatedAt": "2026-06-20T12:52:35.273Z"
+    },
+    {
+      "_id": "28e7d121965e1006e27f91fb",
+      "firstName": "Mobile",
+      "lastName": "Audit",
+      "email": "mobile.audit.1781953729986@example.com",
+      "passwordHash": "$2b$10$xOuMepQtQ5sIuz/K/pOPCuvWEUbgkIX9sgJt4wti/mDB1d0rIN5RG",
+      "isEmailVerified": true,
+      "devices": [],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T11:08:50.003Z",
+      "updatedAt": "2026-06-20T11:08:50.003Z"
+    },
+    {
+      "_id": "cec3ba031cde179c88fbc263",
+      "firstName": "Mobile",
+      "lastName": "Audit",
+      "email": "mobile.audit.1781953642302@example.com",
+      "passwordHash": "$2b$10$Euh1E.Buf120TCRG6sxJJe5He4nv0r0Ium/p4ZhuUjP26maHARzZ.",
+      "isEmailVerified": true,
+      "devices": [],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T11:07:22.328Z",
+      "updatedAt": "2026-06-20T11:07:22.328Z"
+    },
+    {
+      "_id": "ae4c80a11c8d36657ededc1c",
+      "firstName": "IOS",
+      "lastName": "Retry",
+      "email": "ios.retry.1781951018@example.com",
+      "passwordHash": "$2b$10$nql2mxMaP69IObuag0HKKe4vbayD1C8d60ISSVMGnta4gcBmutwzi",
+      "isEmailVerified": true,
+      "devices": [],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T10:23:38.311Z",
+      "updatedAt": "2026-06-20T10:23:38.311Z"
+    },
+    {
+      "_id": "8cb1e482b570976d18a24659",
+      "firstName": "IOS",
+      "lastName": "Tester",
+      "email": "ios.e2e.1781950468@example.com",
+      "passwordHash": "$2b$10$rQ95yjlVvdSvETWtoj5gSuP1ADhC22kzOiNiNvFgCU5QFx5kdU7ee",
+      "isEmailVerified": true,
+      "devices": [],
+      "userPreferences": {
+        "enable2FA": false,
+        "emailNotification": true,
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T10:14:28.608Z",
+      "updatedAt": "2026-06-20T10:14:28.608Z"
+    }
+  ],
+  "sessions": [
+    {
+      "_id": "1565b3c68c4aed13c8b7dca4",
+      "userId": "046f4d1f08e8b650c15b6c83",
+      "clientApp": "mobile",
+      "deviceId": "9eeca9e7-95b2-4e5d-9a90-7ab7c6c3a6a7",
+      "userAgent": "node",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T13:20:37.412Z",
+      "expiredAt": "2026-06-27T13:20:37.412Z",
+      "createdAt": "2026-06-20T13:20:37.412Z",
+      "updatedAt": "2026-06-20T13:20:37.412Z"
+    },
+    {
+      "_id": "70a81ee0d503165e5f57f60e",
+      "userId": "1bb015a229663ded459d1ab6",
+      "clientApp": "mobile",
+      "deviceId": "sim-device-live-1781961623319",
+      "userAgent": "node",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T13:20:23.582Z",
+      "expiredAt": "2026-06-27T13:20:23.582Z",
+      "createdAt": "2026-06-20T13:20:23.582Z",
+      "updatedAt": "2026-06-20T13:20:23.582Z"
+    },
+    {
+      "_id": "b47b895c56ba78aac6afe1d8",
+      "userId": "5bf93ae933b77c6607e3ec7f",
+      "clientApp": "mobile",
+      "deviceId": "ios-sim-audit",
+      "userAgent": "mobile-audit",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T12:52:35.394Z",
+      "expiredAt": "2026-06-27T12:52:35.394Z",
+      "createdAt": "2026-06-20T12:52:35.394Z",
+      "updatedAt": "2026-06-20T12:52:35.394Z"
+    },
+    {
+      "_id": "81924724e03f91025844b454",
+      "userId": "28e7d121965e1006e27f91fb",
+      "clientApp": "mobile",
+      "deviceId": "sim-audit-device",
+      "userAgent": "node",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T11:08:50.111Z",
+      "expiredAt": "2026-06-27T11:08:50.111Z",
+      "createdAt": "2026-06-20T11:08:50.111Z",
+      "updatedAt": "2026-06-20T11:08:50.111Z"
+    },
+    {
+      "_id": "72e011e000acb3938bf1a970",
+      "userId": "cec3ba031cde179c88fbc263",
+      "clientApp": "mobile",
+      "deviceId": "sim-audit-device",
+      "userAgent": "node",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T11:07:22.442Z",
+      "expiredAt": "2026-06-27T11:07:22.442Z",
+      "createdAt": "2026-06-20T11:07:22.442Z",
+      "updatedAt": "2026-06-20T11:07:22.442Z"
+    },
+    {
+      "_id": "d17aa83eee493a8c07a5d74c",
+      "userId": "ae4c80a11c8d36657ededc1c",
+      "clientApp": "mobile",
+      "deviceId": "ios-sim",
+      "userAgent": "curl/8.7.1",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T10:23:38.633Z",
+      "expiredAt": "2026-06-27T10:23:38.633Z",
+      "createdAt": "2026-06-20T10:23:38.633Z",
+      "updatedAt": "2026-06-20T10:23:38.633Z"
+    },
+    {
+      "_id": "3ea5f6e366be71337d513487",
+      "userId": "8cb1e482b570976d18a24659",
+      "clientApp": "mobile",
+      "deviceId": "ios-sim",
+      "userAgent": "curl/8.7.1",
+      "ip": "127.0.0.1",
+      "lastActive": "2026-06-20T10:14:28.918Z",
+      "expiredAt": "2026-06-27T10:14:28.918Z",
+      "createdAt": "2026-06-20T10:14:28.918Z",
+      "updatedAt": "2026-06-20T10:14:28.918Z"
+    }
+  ],
+  "devices": [
+    {
+      "_id": "fe3c7bb7b6b2bcffe067a23f",
+      "userId": "046f4d1f08e8b650c15b6c83",
+      "deviceId": "9eeca9e7-95b2-4e5d-9a90-7ab7c6c3a6a7",
+      "deviceName": "iPhone 17 Simulator",
+      "deviceIcon": "phone-portrait-outline",
+      "deviceOS": "iOS",
+      "deviceManufacturer": "Apple",
+      "deviceModel": "iPhone 17",
+      "isTracking": true,
+      "batteryLevel": 0,
+      "devicePreferences": {
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T13:20:37.416Z",
+      "updatedAt": "2026-06-20T13:20:37.416Z"
+    },
+    {
+      "_id": "818500f7f1dc7a03bfd5badf",
+      "userId": "1bb015a229663ded459d1ab6",
+      "deviceId": "sim-device-live-1781961623319",
+      "deviceName": "iPhone 17 Simulator",
+      "deviceIcon": "phone-portrait-outline",
+      "deviceOS": "iOS",
+      "deviceManufacturer": "Apple",
+      "deviceModel": "iPhone 17",
+      "isTracking": true,
+      "batteryLevel": 0,
+      "devicePreferences": {
+        "pushNotification": true
+      },
+      "createdAt": "2026-06-20T13:20:23.590Z",
+      "updatedAt": "2026-06-20T13:20:23.590Z"
+    }
+  ]
+}

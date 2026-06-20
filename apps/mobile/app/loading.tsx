@@ -53,7 +53,7 @@ const LoadingScreen = () => {
         duration: startExit ? 600 : 800,
         easing: startExit ? Easing.out(Easing.ease) : Easing.elastic(1.2),
       }}
-      className="h-full w-full items-center justify-center bg-background z-50"
+      className="z-50 h-full w-full items-center justify-center bg-background"
     >
       <MotiView
         from={{ rotate: "0deg" }}
@@ -68,16 +68,12 @@ const LoadingScreen = () => {
         className="absolute"
       >
         <View className="h-40 w-40 items-center justify-center">
-          <View
-            className={`absolute top-1 h-2 w-2 rounded-full ${
-              isDarkColorScheme ? "bg-white" : "bg-black"
-            }`}
-          />
+          <View className="absolute top-1 h-2 w-2 rounded-full bg-primary" />
         </View>
       </MotiView>
 
       <View
-        className={`${isSmallDevice ? "w-24 h-24" : "w-32 h-32"} items-center justify-center`}
+        className={`${isSmallDevice ? "h-24 w-24" : "h-32 w-32"} items-center justify-center rounded-lg border border-border bg-card shadow-lg shadow-primary/10`}
       >
         <LogoComponent width={"100%"} height={"100%"} />
       </View>

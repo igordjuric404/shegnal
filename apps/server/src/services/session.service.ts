@@ -1,8 +1,14 @@
 import { NotFoundException } from "../common/utils/catch-error";
 import SessionModel from "../database/models/session.model";
+import { localAuthStore, shouldUseLocalAuthStore } from "./localAuthStore";
 
 export class SessionService {
   public async getAllSession(userId: string) {
+    if (shouldUseLocalAuthStore()) {
+      const sessions = await localAuthStore.listSessionsForUser(userId);
+      return { sessions };
+    }
+
     const sessions = await SessionModel.find(
       {
         userId,
@@ -29,6 +35,12 @@ export class SessionService {
   }
 
   public async getSessionById(sessionId: string) {
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.getSessionUser(sessionId);
+      if (!user) throw new NotFoundException("Session not found");
+      return { user };
+    }
+
     const session = await SessionModel.findById(sessionId)
       .populate("userId")
       .select("-expiredAt");

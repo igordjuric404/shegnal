@@ -16,21 +16,23 @@ interface TabBarIconProps {
 const TabBarIcon = ({ focused, iconName, label }: TabBarIconProps) => {
   return (
     <MotiView
-      className="items-center justify-center gap-1"
-      animate={{ scale: focused ? 1.1 : 1 }}
+      className={`min-h-14 min-w-24 items-center justify-center gap-1 rounded-full px-4 ${
+        focused ? "border border-primary bg-card" : ""
+      }`}
+      animate={{ scale: focused ? 1.02 : 1 }}
       transition={{ type: "spring", damping: 10 }}
     >
       <Ionicons
         name={focused ? iconName : `${iconName}-outline`}
-        size={24}
+        size={22}
         className={`${focused ? "text-primary" : "text-muted-foreground"}`}
       />
       <MotiText
-        animate={{ opacity: focused ? 1 : 0, translateY: focused ? 0 : 5 }}
+        animate={{ opacity: 1, translateY: 0 }}
         transition={{ type: "timing", duration: 150 }}
       >
         <Text
-          className={`text-xs ${focused ? "text-primary font-semibold" : "text-muted-foreground font-medium"}`}
+          className={`text-xs ${focused ? "font-poppins-semibold text-primary" : "font-poppins-medium text-muted-foreground"}`}
         >
           {label}
         </Text>
@@ -42,7 +44,7 @@ const TabBarIcon = ({ focused, iconName, label }: TabBarIconProps) => {
 const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
   return (
     <MotiView
-      className="flex-row border-t border-border py-2"
+      className="mx-4 mb-3 flex-row rounded-full border border-border bg-card/95 p-1 shadow-lg shadow-primary/10"
       from={{ translateY: 50 }}
       animate={{ translateY: 0 }}
       transition={{ type: "timing", duration: 300 }}
@@ -67,10 +69,10 @@ const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
 
         if (route.name === "home") {
           iconName = "home";
-          label = "Home";
+          label = "Watch";
         } else if (route.name === "(settings)") {
           iconName = "settings";
-          label = "Settings";
+          label = "Device";
         } else {
           iconName = "home";
           label = route.name;
@@ -80,8 +82,9 @@ const CustomTabBar = ({ state, navigation }: BottomTabBarProps) => {
           <Pressable
             key={route.key}
             accessibilityRole="button"
+            accessibilityLabel={`Open ${label}`}
             accessibilityState={isFocused ? { selected: true } : {}}
-            className="flex-1 items-center justify-center py-1"
+            className="flex-1 items-center justify-center"
             onPress={onPress}
           >
             <TabBarIcon focused={isFocused} iconName={iconName} label={label} />

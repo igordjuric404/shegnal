@@ -2,6 +2,32 @@
 Started: 2026-06-19
 ---
 
+## 2026-06-20 15:27 - Mobile end-to-end quality audit
+- Re-tested the mobile app on iPhone 17 simulator with live API server on `5002` and Metro on `8081`.
+- Found and fixed real execution failures:
+  - `/api/v1/device/get-device/:id` still used Mongoose when MongoDB was unavailable, causing 10s Home-screen backend timeouts. Added durable local device CRUD to `localAuthStore` and wired `DeviceService` to it under the existing no-Mongo fallback.
+  - Action-button deep links created backend SOS alerts but left Expo Router on the not-found screen. Added concrete `/sos` and `/safety/sos` routes that redirect back to Home after the safety handler processes the URL.
+  - `ShortcutDeepLinkTrigger.pollPendingNativeTrigger()` was a hardcoded null. Replaced it with real `NativeModules.NativeSafetyIntent` polling, validation, dedupe, clear, and error reporting; the app polls on startup and foreground.
+  - App shortcut URL handling is now covered by live backend evidence and visual screenshots.
+- Live simulator evidence:
+  - `artifacts/mobile-e2e/24-home-after-simulator-reboot.png`: clean authenticated Home screen after simulator reboot and local device fallback fix.
+  - `artifacts/mobile-e2e/27-after-shortcut-route-fixed.png`: Home screen remains valid after shortcut trigger instead of navigating to not-found.
+  - Backend `/api/v1/safety/state` moved from 6 to 7 alerts after `com.kadirmetin.locatr://sos?action=action_button&id=e2e-legacy-route-fixed-20260620T1526`; latest alert is real backend-sourced SOS with `reason: action_button`.
+  - Live auth/device flow returned `201 register`, `200 login`, `200 add-device`, and `200 get-device` using the local durable store with Mongo unavailable.
+- Validation:
+  - `npm run build --prefix apps/server` passed.
+  - `npm run lint --prefix apps/server` passed.
+  - `npm run type-check --prefix apps/mobile` passed.
+  - `npm run lint --prefix apps/mobile` passed.
+  - `node --test tests/*.test.mjs` passed with 28 skeptical safety tests.
+  - `xcodebuild -workspace Locatr.xcworkspace -scheme Locatr -configuration Debug -destination 'platform=iOS Simulator,id=ED1C3677-B794-41B8-A88C-DFAD7959511D' -derivedDataPath /tmp/shesafe-ios-derived-mobile-audit build` passed.
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+- Remaining risks:
+  - `safewalk://` is registered in the installed bundle but iOS Simulator shows a first-open confirmation modal for that scheme under `simctl openurl`; the already-registered bundle scheme `com.kadirmetin.locatr://` is the verified reliable shortcut URL for this simulator demo.
+  - Real provider delivery channels still require credentials and real recipient values; tests assert they report skipped/failed honestly instead of fake success.
+  - Physical-only triggers, Apple Watch hardware, Siri/AppIntent discovery, real SMS composer, Bluetooth mesh hardware, microphone publish, and LiveKit streaming need physical-device/provider-credential validation beyond simulator.
+---
+
 ## Codebase Patterns
 - Ralph state is kept in root-level `prd.json` and `progress.txt`; `.ralph/ralph.sh` resolves those files from the parent project when run from `.ralph`.
 - Locatr is a Yarn v1 workspace with `apps/mobile`, `apps/web`, and `apps/server`; root checks are `yarn type-check`, `yarn lint`, and `yarn build` where dependencies are installed.
@@ -84,4 +110,113 @@ Started: 2026-06-19
   - Server build plus `node --test tests/*.test.mjs` passed with 12 skeptical safety tests.
   - `git diff --check` passed.
   - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+---
+
+## 2026-06-20 04:18 - Web 13-feature quality audit
+- Re-audited the web safe-contact cockpit against all 13 safety specs and treated the previous implementation as untrusted.
+- Removed browser-side fake implementations:
+  - no generated fallback location points,
+  - no browser-created SOS alerts,
+  - no browser-created mesh envelopes,
+  - no client-created delivery attempts,
+  - no hardcoded web request identities,
+  - no CSS-only fake map.
+- Rebuilt the dashboard around real `/safety/state`, real location-request/ack/resolve endpoints, Socket.IO safety events, backend delivery attempts, backend mesh envelopes, and a Leaflet/OpenStreetMap safety map.
+- Added real web LiveKit subscriber behavior: the web now requests a subscriber token and connects with `livekit-client` only when backend SOS audio is already streaming.
+- Removed backend silent demo-route behavior:
+  - `/safety/state` no longer auto-seeds `demoRouteProfile`,
+  - anomaly scoring no longer falls back to the demo profile when no route profile is trained.
+- Fixed runtime CORS so local web origins such as `http://127.0.0.1:3001` can call the safety API with valid `Access-Control-Allow-Origin`.
+- Updated `docs/safety-quality-audit.md` with feature-by-feature web audit findings, changes, evidence, tests, validation, and remaining risks.
+- Validation:
+  - `npx --yes yarn@1.22.22 type-check` passed.
+  - `npx --yes yarn@1.22.22 lint` passed.
+  - `npx --yes yarn@1.22.22 test` passed, including workspace builds, Next production build, server build, and 16 safety tests.
+  - Playwright loaded the dashboard at 1440x1000 and 390x900 with no console/page errors, no horizontal overflow, and no fake controls.
+  - Playwright clicked `Request Fresh Location`; backend created a real persisted pending request.
+- **Learnings for future iterations:**
+  - Do not put safety demo generation in the web cockpit; the web should observe and control backend state only.
+  - Anomaly detection must return an honest no-profile result unless a route profile has been explicitly trained or seeded.
+  - Server CORS defaults must be valid full origins, not bare hostnames.
+---
+
+## 2026-06-20 16:35 - Mobile premium redesign and screenshot refresh
+- Added Ralph stories US-011 through US-014 for the mobile redesign, then marked them passing only after implementation and validation.
+- Rebuilt the mobile visual system:
+  - Warm premium SheSafe light/dark tokens in `apps/mobile/app/global.css` and React Navigation theme colors.
+  - Mobile Tailwind now scans `apps/mobile/src/**/*.{ts,tsx}` so safety UI classes are included.
+  - Shared button, card, input, select, typography, tab bar, splash/loading, and not-found defaults now use the new design system.
+  - Default first-run theme is light.
+- Redesigned visible mobile surfaces:
+  - First screen/home now has a calm SheSafe companion hero, real map focal area, contextual stats, visible primary check-in CTA, route guidance, and preserved hidden safety entry points.
+  - Map fallback no longer shows a token-warning placeholder; it renders real OpenStreetMap raster tiles with marker, route overlay, search, controls, attribution, and a bottom-sheet location card when Mapbox is not configured.
+  - Hidden safety panel, route anomaly tools, SOS countdown, safe contacts, trigger settings/health, auth welcome/login/register, settings, edit-device, tab bar, loading, splash, not-found, and legacy drawer surfaces were restyled.
+  - Shared confirmation, error, success, email verification, MFA, and alert-dialog primitives were restyled to match the SheSafe design system.
+  - Removed the fake Google-login "coming soon" UI from auth screens.
+- Retook all 13 feature UI screenshots with the redesigned mobile visual system:
+  - Output directory: `artifacts/feature-ui-screenshots/redesign/`
+  - Files: `01-sparse-location-sharing.png` through `13-silent-call-reverse-flow.png`
+  - Every screenshot is 430x932.
+  - Visually inspected representative screenshots: first screen with real map tiles and visible CTA, route anomaly private tools, delivery channels, and one-way audio policy.
+- Validation:
+  - `npm run type-check --prefix apps/mobile` passed.
+  - `npm run lint --prefix apps/mobile` passed.
+  - `node --test tests/*.test.mjs` passed with 28/28 tests.
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+  - `git diff --check` passed.
+  - Screenshot count/dimension validation passed: 13 PNGs at 430x932.
+  - Re-ran mobile typecheck, mobile lint, 28 safety tests, Ralph dry-run, and `git diff --check` after the dialog restyle; all passed.
+- Remaining risks:
+  - The final 13 screenshots are browser-rendered mobile artifacts from the screenshot generator, not live iOS simulator captures, because the simulator state had been unstable earlier in the session.
+  - OpenStreetMap raster tile loading depends on network availability at capture/runtime; the app still preserves Mapbox as the primary provider when `EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN` is configured.
+---
+
+## 2026-06-20 18:42 - Night-watch boutique identity pass
+- Continued US-015 after reverting the previous route-ticket/folio pass and used the pasted frontend-design guidance as the design bar.
+- Avoided the rejected numbered editorial/folio direction and moved the app into a new "night watch" identity:
+  - Lavender night palette with blackberry ink, berry SOS, sea-glass signal, and muted gold accents.
+  - Home screen now centers on a dark constellation signal plate with orbit arcs, route dots, and plain safety copy.
+  - Bottom navigation now uses `Watch` and `Device` labels instead of generic `Home` / `Settings`.
+  - Hidden safety panel, trigger settings, safe contacts, settings profile, auth welcome/login/register, map overlays, and screenshot evidence were updated to use watch/signal/constellation vocabulary.
+  - Real behavior paths were preserved: hidden gesture, compass long-press, SOS countdown, route simulation, trigger registry, safe contacts, and real map rendering remain wired.
+- Retook all 13 feature UI screenshots:
+  - Output directory: `artifacts/feature-ui-screenshots/boutique/`
+  - Files: `01-sparse-location-sharing.png` through `13-silent-call-reverse-flow.png`
+  - Every screenshot is 430x932.
+  - Visually inspected representative screenshots: sparse-location first screen, route anomaly tools, delivery channels, and one-way audio.
+- Validation:
+  - `npm run type-check --prefix apps/mobile` passed.
+  - `npm run lint --prefix apps/mobile` passed.
+  - `node --test tests/*.test.mjs` passed with 28/28 tests.
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+  - `git diff --check` passed.
+  - Screenshot count/dimension validation passed: 13 PNGs at 430x932.
+- Remaining risks:
+  - The app still uses the bundled Poppins family; the distinctive type personality is achieved through composition and weight rather than a new custom display font.
+  - The 13 feature screenshots are generated mobile evidence artifacts, not live iOS simulator captures.
+---
+
+## 2026-06-20 19:20 - Production sparse-sharing UI correction
+- Replaced the rejected decorative sparse-location home screen with a production live-sharing interface:
+  - Removed constellation/orbit geometry, random lines/circles, visible hidden-trigger copy, and fake-looking hero language.
+  - Added clear sharing status, update cadence, configured safe-contact summary, real map surface, route status, and one primary `Send current location` action.
+  - Wired the primary action to `LocationBeaconService.getFreshPoint("manual")` and `sendPoint()` with visible success/failure feedback instead of a demo-only distance increment.
+- Updated screenshot generation for the sparse-location and walk companion captures:
+  - Removed the `watchHero` decorative panel and background radial decorations.
+  - Replaced `LC` / `CP` with user-facing `Locate` / `North` map controls.
+  - Removed visible hidden-trigger copy from the feature evidence screenshots.
+  - Regenerated all 13 screenshots under `artifacts/feature-ui-screenshots/boutique/`.
+- Visual inspection:
+  - Inspected `01-sparse-location-sharing.png`; it now shows sharing status, contact summary, map, route sheet, stats, and CTA with no random geometry or `LC` / `CP` controls.
+  - Inspected `04-disguised-walk-companion.png`; it uses the same production sharing pattern.
+- Validation:
+  - `npm run type-check --prefix apps/mobile` passed.
+  - `npm run lint --prefix apps/mobile` passed.
+  - `node --test tests/*.test.mjs` passed with 28/28 tests.
+  - `./.ralph/ralph.sh --tool codex --dry-run` passed.
+  - `git diff --check` passed.
+  - Screenshot generation passed with 13 PNGs; inspected 01/04 dimensions are 430x932.
+- Remaining risks:
+  - These screenshots are generated mobile evidence artifacts, not live iOS simulator captures.
+  - The real manual check-in path depends on foreground location permission and the configured safety API endpoint at runtime.
 ---

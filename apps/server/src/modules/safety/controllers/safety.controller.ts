@@ -11,11 +11,7 @@ import {
   SafetyLocationPoint,
   TriggerReason,
 } from "../safety.types";
-import {
-  AnomalyService,
-  demoRouteProfile,
-  isValidCoordinate,
-} from "../services/AnomalyService";
+import { AnomalyService, isValidCoordinate } from "../services/AnomalyService";
 import { DeliveryGateway } from "../services/DeliveryGateway";
 import { LiveKitTokenService } from "../services/LiveKitTokenService";
 import { safetyStore } from "../services/SafetyStore";
@@ -175,10 +171,6 @@ export class SafetyController {
 
   getState = asyncHandler(async (_req: Request, res: Response) => {
     await safetyStore.load();
-    if (!safetyStore.routeProfile) {
-      safetyStore.routeProfile = demoRouteProfile;
-      await safetyStore.persist();
-    }
     return res.status(HTTPSTATUS.OK).json(safetyStore.snapshot());
   });
 

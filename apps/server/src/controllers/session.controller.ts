@@ -5,6 +5,10 @@ import { HTTPSTATUS } from "../configs/http.config";
 import SessionModel from "../database/models/session.model";
 import { getLocationFromIp } from "../helpers/session.helper";
 import { asyncHandler } from "../middlewares/asyncHandler";
+import {
+  localAuthStore,
+  shouldUseLocalAuthStore,
+} from "../services/localAuthStore";
 import { SessionService } from "../services/session.service";
 
 export class SessionController {
@@ -25,11 +29,15 @@ export class SessionController {
 
         const location = getLocationFromIp(ip);
 
-        await SessionModel.findByIdAndUpdate(sessionId, {
-          ip,
-          location,
-          lastActive: new Date(),
-        });
+        if (shouldUseLocalAuthStore()) {
+          await localAuthStore.touchSession(sessionId, { ip, location });
+        } else {
+          await SessionModel.findByIdAndUpdate(sessionId, {
+            ip,
+            location,
+            lastActive: new Date(),
+          });
+        }
       }
 
       const { sessions } = await this.sessionService.getAllSession(userId);

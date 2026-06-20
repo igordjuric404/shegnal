@@ -21,7 +21,7 @@ type InputProps = RNTextInputProps & {
 const sizeStyles: Record<Size, string> = {
   sm: "web:h-9 native:h-12 h-12 text-sm font-normal leading-[1.25]",
   md: "web:h-11 native:h-14 h-14 text-base font-medium leading-[1.5]",
-  lg: "web:h-12 native:h-16 h-16 text-lg font-semibold leading-[1.5]",
+  lg: "web:h-12 native:h-16 h-16 text-base font-semibold leading-[1.5]",
 };
 
 const styles = StyleSheet.create({
@@ -62,7 +62,7 @@ export const Input = forwardRef<
           placeholderTextColor={props.placeholderTextColor ?? "#9CA3AF"}
           style={styles.textInput}
           className={cn(
-            "font-poppins rounded-md border border-input bg-background px-3 text-foreground",
+            "font-poppins rounded-none border border-input bg-card px-3 text-foreground",
             "android:py-3 ios:py-3",
             "web:w-full web:ring-offset-background web:file:border-0 web:file:bg-transparent web:file:font-medium",
             "web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2",

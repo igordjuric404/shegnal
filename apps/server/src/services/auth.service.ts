@@ -31,10 +31,22 @@ import {
   sendPasswordResetEmail,
   sendVerificationEmail,
 } from "../helpers/auth.helper";
+import { localAuthStore, shouldUseLocalAuthStore } from "./localAuthStore";
 
 export class AuthService {
   public async register(registerData: RegisterDto) {
     const { firstName, lastName, email, password } = registerData;
+
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.createUser({
+        firstName,
+        lastName,
+        email,
+        password,
+      });
+
+      return { user };
+    }
 
     const existingUser = await UserModel.exists({ email });
 
@@ -66,6 +78,44 @@ export class AuthService {
 
   public async login(loginData: LoginDto) {
     const { email, password, userAgent, ip, clientApp, deviceId } = loginData;
+
+    if (shouldUseLocalAuthStore()) {
+      const user = await localAuthStore.validateCredentials(email, password);
+      if (!user) {
+        throw new BadRequestException(
+          "Invalid email or password",
+          ErrorCode.AUTH_USER_NOT_FOUND,
+        );
+      }
+
+      const session = await localAuthStore.createSession({
+        userId: user._id,
+        deviceId,
+        userAgent,
+        ip,
+        clientApp,
+      });
+
+      const accessToken = signJwtToken({
+        userId: user._id,
+        sessionId: session._id,
+      });
+
+      const refreshToken = signJwtToken(
+        {
+          sessionId: session._id,
+        },
+        refreshTokenSignOptions,
+      );
+
+      return {
+        user,
+        accessToken,
+        refreshToken,
+        mfaRequired: false,
+        isEmailVerified: true,
+      };
+    }
 
     const user = await UserModel.findOne({ email });
     if (!user)
@@ -140,6 +190,35 @@ export class AuthService {
       throw new UnauthorizedException(
         `Invalid refresh token: ${error || "Payload is undefined"}`,
       );
+    }
+
+    if (shouldUseLocalAuthStore()) {
+      const refreshResult = await localAuthStore.refreshSessionIfNeeded(
+        String(payload.sessionId),
+      );
+
+      if (!refreshResult) {
+        throw new NotFoundException("Session does not exist");
+      }
+
+      const newRefreshToken = refreshResult.refreshed
+        ? signJwtToken(
+            {
+              sessionId: refreshResult.session._id,
+            },
+            refreshTokenSignOptions,
+          )
+        : undefined;
+
+      const accessToken = signJwtToken({
+        userId: refreshResult.session.userId,
+        sessionId: refreshResult.session._id,
+      });
+
+      return {
+        accessToken,
+        newRefreshToken,
+      };
     }
 
     const session = await SessionModel.findById(payload.sessionId);
@@ -289,6 +368,10 @@ export class AuthService {
   }
 
   public async logout(sessionId: string) {
+    if (shouldUseLocalAuthStore()) {
+      return await localAuthStore.deleteSession(sessionId);
+    }
+
     return await SessionModel.findByIdAndDelete(sessionId);
   }
 

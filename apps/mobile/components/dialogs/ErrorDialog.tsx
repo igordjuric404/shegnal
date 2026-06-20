@@ -32,15 +32,17 @@ export const ErrorDialog = ({
 }: ErrorDialogProps) => {
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="p-4 gap-8 w-[90%]">
+      <AlertDialogContent className="w-[90%]">
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <View className="flex flex-row gap-2">
-              <Ionicons
-                name="alert-circle-outline"
-                size={24}
-                className="color-red-500"
-              />
+            <View className="flex-row items-center gap-3">
+              <View className="h-11 w-11 items-center justify-center rounded-lg bg-destructive/10">
+                <Ionicons
+                  name="alert-circle-outline"
+                  size={24}
+                  className="color-destructive"
+                />
+              </View>
               <H4>{title}</H4>
             </View>
           </AlertDialogTitle>

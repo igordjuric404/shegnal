@@ -5,7 +5,7 @@ import { getEnvironment } from "../common/utils/get-env";
 const appConfig = () => {
   const config = {
     NODE_ENV: getEnvironment("NODE_ENV", "development"),
-    APP_ORIGIN: getEnvironment("APP_ORIGIN", "localhost"),
+    APP_ORIGIN: getEnvironment("APP_ORIGIN", "http://localhost:3000"),
     SERVER_PORT: getEnvironment("SERVER_PORT", "5002"),
     BASE_PATH: getEnvironment("BASE_PATH", "/api/v1"),
     MONGO_URI: getEnvironment("MONGO_URI", ""),

@@ -129,11 +129,14 @@ export class TapPatternTrigger {
     sample: { x: number; y: number; z: number },
     nowMs = Date.now(),
   ) {
-    if (this.status !== "armed" && this.status !== "recording") return false;
     if (nowMs < this.cooldownUntilMs) {
       this.status = "cooldown";
       return false;
     }
+    if (this.status === "cooldown" && nowMs >= this.cooldownUntilMs) {
+      this.status = "armed";
+    }
+    if (this.status !== "armed" && this.status !== "recording") return false;
 
     const rawMagnitude = computeMagnitude(sample);
     const magnitude = removeGravityApproximation(rawMagnitude);

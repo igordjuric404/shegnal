@@ -1,5 +1,5 @@
 import { audioStreamService } from "../audio/AudioStreamService";
-import { demoUser } from "../config";
+import { configuredSafeContactPhones, demoUser } from "../config";
 import { eventOutbox } from "../db/eventOutbox";
 import { createMeshEnvelope } from "../mesh/MeshEnvelope";
 import { meshService } from "../mesh/MeshService";
@@ -26,7 +26,7 @@ export class OfflineSosCoordinator {
       );
     }
     await this.smsFallback.sendOfflineSos({
-      safeContactPhones: [],
+      safeContactPhones: configuredSafeContactPhones(),
       userDisplayName: input.alert.userDisplayName,
       alertId: input.alert.id,
       location: input.location,

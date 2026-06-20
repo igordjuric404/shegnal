@@ -1,6 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_BASE_URL || 'http://localhost:3001';
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_BASE_URL || 'http://127.0.0.1:5002';
 
 export const socket: Socket = io(SOCKET_URL, {
   transports: ['websocket', 'polling'],

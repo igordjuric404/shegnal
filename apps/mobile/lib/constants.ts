@@ -1,18 +1,18 @@
 export const NAV_THEME = {
   light: {
-    background: "hsl(0 0% 98%)", // background
-    border: "hsl(240 5.9% 90%)", // border
-    card: "hsl(0 0% 100%)", // card
-    notification: "hsl(0 84.2% 60.2%)", // destructive
-    primary: "hsl(240 5.9% 10%)", // primary
-    text: "hsl(240 10% 3.9%)", // foreground
+    background: "hsl(258 29% 94%)",
+    border: "hsl(268 17% 74%)",
+    card: "hsl(41 50% 96%)",
+    notification: "hsl(350 45% 48%)",
+    primary: "hsl(342 45% 43%)",
+    text: "hsl(291 25% 11%)",
   },
   dark: {
-    background: "hsl(240 10% 3.9%)", // background
-    border: "hsl(240 3.7% 15.9%)", // border
-    card: "hsl(240 10% 3.9%)", // card
-    notification: "hsl(0 72% 51%)", // destructive
-    primary: "hsl(0 0% 98%)", // primary
-    text: "hsl(0 0% 98%)", // foreground
+    background: "hsl(285 29% 6%)",
+    border: "hsl(279 14% 31%)",
+    card: "hsl(284 28% 10%)",
+    notification: "hsl(352 78% 66%)",
+    primary: "hsl(344 58% 71%)",
+    text: "hsl(292 24% 94%)",
   },
 };

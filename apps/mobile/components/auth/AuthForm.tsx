@@ -39,7 +39,7 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
   });
 
   return (
-    <View className="space-y-4 gap-4 w-full">
+    <View className="w-full gap-4">
       {formType === "register" && (
         <>
           <Controller
@@ -51,17 +51,19 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
             }) => (
               <View className="gap-2">
                 <Label nativeID="firstName">
-                  <P className="font-poppins-medium">First Name</P>
+                  <P className="font-poppins-semibold text-foreground">
+                    First name
+                  </P>
                 </Label>
                 <Input
                   ref={ref}
                   aria-labelledby="firstName"
-                  placeholder="John"
+                  placeholder="Ana"
                   size="lg"
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  className={`${fieldState.error ? "border-2 border-red-500" : ""}`}
+                  className={`${fieldState.error ? "border-2 border-destructive" : ""}`}
                   editable={!isLoading}
                   selectTextOnFocus={!isLoading}
                   returnKeyType="next"
@@ -73,13 +75,15 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
                     <Ionicons
                       name="person-outline"
                       size={20}
-                      className="color-foreground"
+                      className="color-primary"
                     />
                   }
                 />
 
                 {fieldState.error && (
-                  <P className="text-red-500">{fieldState.error.message}</P>
+                  <P className="text-sm text-destructive">
+                    {fieldState.error.message}
+                  </P>
                 )}
               </View>
             )}
@@ -94,17 +98,19 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
             }) => (
               <View className="gap-2">
                 <Label nativeID="lastName">
-                  <P className="font-poppins-medium">Last Name</P>
+                  <P className="font-poppins-semibold text-foreground">
+                    Last name
+                  </P>
                 </Label>
                 <Input
                   ref={ref}
                   aria-labelledby="lastName"
-                  placeholder="Doe"
+                  placeholder="Petrovic"
                   value={value}
                   size="lg"
                   onChangeText={onChange}
                   onBlur={onBlur}
-                  className={`${fieldState.error ? "border-2 border-red-500" : ""}`}
+                  className={`${fieldState.error ? "border-2 border-destructive" : ""}`}
                   editable={!isLoading}
                   selectTextOnFocus={!isLoading}
                   returnKeyType="next"
@@ -116,13 +122,15 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
                     <Ionicons
                       name="person-outline"
                       size={20}
-                      className="color-foreground"
+                      className="color-primary"
                     />
                   }
                 />
 
                 {fieldState.error && (
-                  <P className="text-red-500">{fieldState.error.message}</P>
+                  <P className="text-sm text-destructive">
+                    {fieldState.error.message}
+                  </P>
                 )}
               </View>
             )}
@@ -136,11 +144,11 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
         render={({ field: { onChange, onBlur, value, ref }, fieldState }) => (
           <View className="gap-2">
             <Label nativeID="email">
-              <P className="font-poppins-medium">Email</P>
+              <P className="font-poppins-semibold text-foreground">Email</P>
             </Label>
             <Input
               ref={ref}
-              placeholder="example@example.com"
+              placeholder="ana@example.com"
               keyboardType="email-address"
               textContentType="emailAddress"
               aria-labelledby="email"
@@ -151,7 +159,7 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              className={`${fieldState.error ? "border-2 border-red-500" : ""}`}
+              className={`${fieldState.error ? "border-2 border-destructive" : ""}`}
               returnKeyType="next"
               submitBehavior="submit"
               onSubmitEditing={() =>
@@ -161,12 +169,14 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
                 <Ionicons
                   name="mail-outline"
                   size={20}
-                  className="color-foreground stroke-1"
+                  className="color-primary"
                 />
               }
             />
             {fieldState.error && (
-              <P className="text-red-500">{fieldState.error.message}</P>
+              <P className="text-sm text-destructive">
+                {fieldState.error.message}
+              </P>
             )}
           </View>
         )}
@@ -178,7 +188,7 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
         render={({ field: { onChange, onBlur, value, ref }, fieldState }) => (
           <View className="gap-2">
             <Label nativeID="password">
-              <P className="font-poppins-medium">Password</P>
+              <P className="font-poppins-semibold text-foreground">Password</P>
             </Label>
             <Input
               ref={ref}
@@ -193,7 +203,7 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              className={`${fieldState.error ? "border-2 border-red-500" : ""}`}
+              className={`${fieldState.error ? "border-2 border-destructive" : ""}`}
               returnKeyType="done"
               submitBehavior="blurAndSubmit"
               onSubmitEditing={handleSubmit(onSubmit)}
@@ -201,24 +211,31 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
                 <Ionicons
                   name="lock-closed-outline"
                   size={20}
-                  className="color-foreground"
+                  className="color-primary"
                 />
               }
               rightIcon={
                 <Button
                   variant={"ghost"}
+                  size="icon"
+                  accessibilityLabel={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                  className="h-10 w-10"
                   onPress={() => setShowPassword(!showPassword)}
                 >
                   <Ionicons
                     name={showPassword ? "eye-off-outline" : "eye-outline"}
                     size={20}
-                    className="color-foreground"
+                    className="color-muted-foreground"
                   />
                 </Button>
               }
             />
             {fieldState.error && (
-              <P className="text-red-500">{fieldState.error.message}</P>
+              <P className="text-sm text-destructive">
+                {fieldState.error.message}
+              </P>
             )}
           </View>
         )}
@@ -234,40 +251,25 @@ const AuthForm = ({ formType, onSubmit, isLoading }: AuthFormProps) => {
           }}
           className="self-end"
         >
-          <Small className="underline">Forgot Password?</Small>
+          <Small className="text-primary underline">Forgot password?</Small>
         </Button>
       )}
 
       <Button
         onPress={handleSubmit(onSubmit)}
         disabled={isLoading}
-        className="py-4"
+        className="min-h-14 py-4"
       >
-        <P className="text-secondary">
-          {formType === "login" ? (
-            isLoading ? (
-              <View className="flex flex-row items-center">
-                <ActivityIndicator
-                  size="small"
-                  className="mr-2 color-muted-foreground"
-                />
-                <Text>Login</Text>
-              </View>
-            ) : (
-              <Text>Login</Text>
-            )
-          ) : isLoading ? (
-            <View className="flex flex-row items-center">
-              <ActivityIndicator
-                size="small"
-                className="mr-2 color-muted-foreground"
-              />
-              <Text>Register</Text>
-            </View>
-          ) : (
-            <Text>Register</Text>
-          )}
-        </P>
+        {isLoading ? (
+          <View className="flex-row items-center justify-center gap-2">
+            <ActivityIndicator size="small" color="#FFFFFF" />
+            <Text>
+              {formType === "login" ? "Signing in..." : "Creating account..."}
+            </Text>
+          </View>
+        ) : (
+          <Text>{formType === "login" ? "Sign in" : "Create account"}</Text>
+        )}
       </Button>
     </View>
   );

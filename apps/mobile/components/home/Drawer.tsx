@@ -91,11 +91,11 @@ const Drawer = ({
     <View className="gap-4 mb-4">
       <View className="w-full flex flex-row justify-between items-center">
         <View className="w-3/4 gap-1">
-          <H4>Welcome back, {user?.firstName} 👋</H4>
+          <H4>Welcome back, {user?.firstName}</H4>
           {isTracking ? (
-            <P>Locatr, tracking this device.</P>
+            <P>SheSafe is tracking this device.</P>
           ) : (
-            <P>Locatr, is currently not tracking this device.</P>
+            <P>SheSafe is not tracking this device.</P>
           )}
         </View>
         <View className="w-1/4 flex items-center justify-center">
@@ -120,7 +120,7 @@ const Drawer = ({
       <View className="pt-4 gap-4 border-t border-muted-foreground">
         {/* Warning Area */}
         {warning && (
-          <View className="border-muted-foreground bg-muted p-4 rounded-xl">
+          <View className="rounded-lg border border-muted-foreground bg-muted p-4">
             <P className="text-yellow-500">{warning}</P>
           </View>
         )}
@@ -204,7 +204,7 @@ const Drawer = ({
   return (
     <BottomSheetModalProvider>
       <View className="flex justify-center items-center">
-        <View className="p-1 rounded-md">
+        <View className="rounded-lg p-1">
           <BottomSheetModal
             ref={bottomSheetModalRef}
             index={0}

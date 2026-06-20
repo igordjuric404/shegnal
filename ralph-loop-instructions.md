@@ -4,6 +4,8 @@ You are Codex operating as the primary implementation agent.
 
 Do not emulate Ralph Loop. Use the actual Ralph framework.
 
+Ignore that the Ralph Loop uses Claude Code, youre a Codex agent. Adapt the files and use them. Do not install Claude Code
+
 Repository:
 https://github.com/snarktank/ralph
 
@@ -56,6 +58,8 @@ Do not proceed until Ralph is confirmed operational.
 Use Ralph's existing execution model, prompts, scripts, state files, and workflow wherever possible.
 
 Only modify Ralph components when necessary for compatibility with this repository.
+
+6. During execution install any supporting toooling you need like Playwright, tools for emualting a phone or something third
 
 ---
 

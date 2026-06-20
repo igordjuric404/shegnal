@@ -10,13 +10,24 @@ export class TriggerRegistry {
   readonly tapPattern = new TapPatternTrigger();
   readonly volumeButton = new VolumeButtonTrigger();
   readonly voicePhrase = new VoicePhraseTrigger();
-  readonly shortcut = new ShortcutDeepLinkTrigger();
+  readonly shortcut: ShortcutDeepLinkTrigger;
   readonly watch = new WatchTrigger();
   private armed = false;
+  private voicePhraseError: string | null = null;
+
+  constructor() {
+    this.shortcut = new ShortcutDeepLinkTrigger(async () => {
+      await this.trigger("action_button");
+    });
+  }
 
   arm() {
     this.armed = true;
-    this.voicePhrase.start();
+    this.voicePhraseError = null;
+    void this.voicePhrase.start().catch((error: unknown) => {
+      this.voicePhraseError =
+        error instanceof Error ? error.message : String(error);
+    });
   }
 
   disarm() {
@@ -29,9 +40,12 @@ export class TriggerRegistry {
   }
 
   async trigger(reason: TriggerReason) {
-    if (!this.armed && reason !== "hidden_panel" && reason !== "demo")
-      return null;
+    if (!this.armed && this.requiresArmed(reason)) return null;
     return alertStateMachine.startSOS(reason);
+  }
+
+  private requiresArmed(reason: TriggerReason) {
+    return ["tap_pattern", "volume_pattern", "voice_phrase"].includes(reason);
   }
 
   health() {
@@ -39,7 +53,8 @@ export class TriggerRegistry {
       armed: this.armed,
       tapPattern: "ready",
       volumeButton: "foreground demo",
-      voicePhrase: this.voicePhrase.isArmed() ? "armed" : "off",
+      voicePhrase:
+        this.voicePhraseError ?? (this.voicePhrase.isArmed() ? "armed" : "off"),
       shortcut: "deeplink ready",
       watch: "simulator ready",
     };
